@@ -1,31 +1,29 @@
 import { useState } from 'react'
+import { TypeAnimation } from 'react-type-animation';
+import Header from './components/header';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [theme, setTheme] = useState("")
 
   return (
     <>
-      <div>
-        <a href="/" target="_blank">
-          <img src="/fish.svg"  className="logo animate-ping" alt="fish logo" />
-        </a>
-      </div>
-
-      <h1 className='bg-red-500 text-white'>Vite + React</h1>
-
-      <div className="card">
-        <button onClick={() => setCount((count) => count - 2)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-
+      <Header/>
+      <div className="bg-black w-full h-screen"></div>
+      <TypeAnimation
+      sequence={[
+        'One', // Types 'One'
+        1000, // Waits 1s
+        'Two', // Deletes 'One' and types 'Two'
+        2000, // Waits 2s
+        'Two Three', // Types 'Three' without deleting 'Two'
+        () => {
+          console.debug('Sequence completed');},
+      ]}
+        wrapper="span"
+        cursor={true}
+        repeat={Infinity}
+        style={{ fontSize: '2em', display: 'inline-block' }}
+      />
     </>
   )
 }
