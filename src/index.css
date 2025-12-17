@@ -15,3 +15,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 } */
+
+/* :root {
+   background-color: #000000;
+} */
+
+@theme {
+  --color-awesome: #1fb6ff;
+}
