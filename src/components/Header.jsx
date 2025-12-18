@@ -1,95 +1,78 @@
 import { LuMoon, LuSun } from "react-icons/lu";
 
-function Header({ theme, setTheme }) {
+function Header({ darkMode, setDarkMode }) {
+
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode)
+  }
+
   return (
     <header
       className={`
-      ${theme ? "dark" : ""}
-      sticky top-0 z-50 
-      dark:bg-blue-50
-      bg-blue-50
+      sticky top-0 z-50
+      bg-transparent
+      justify-self-center
       `}
     >
       <div
         className={`
-            ${theme ? "dark" : ""}
-            flex items-center justify-between p-2
+            flex items-center justify-around p-2 h-16 min-w-3xl
             shadow-lg
             rounded-full
             shadow-blue-300/30
-            dark:shadow-blue-950/30
-            bg-blue-100 
+            dark:shadow-blue-900/40
+            bg-blue-200
             dark:bg-blue-950`}
-      >
-        <div>
-          <a href="#">
-            <img
-              src="/fish.svg"
-              alt="fish logo"
-              className="w-24 h-16 object-cover"
-            />
-          </a>
-        </div>
-
+      > 
+          {/* fish logo */}
+          <div className="w-16 h-16 fish-move">
+            <a href="#">
+              <img
+                src="/fish.svg"
+                alt="fish logo"
+                className="w-16 h-16 object-cover"
+              />
+            </a>
+          </div>
+        
         <div className="flex space-x-8 p-2">
           <a
             href="#"
             className={`
-                ${theme ? "dark" : ""}
                 font-mono font-bold text-xl
-                text-blue-900 
-                hover:text-blue-300
-                dark:text-blue-200 
-                dark:hover:text-blue-900`}
+                text-primary-text
+                hover:text-primary-text/50
+                `}
           >
             ABOUT
           </a>
           <a
             href="#"
             className={`
-                ${theme ? "dark" : ""}
                 font-mono font-bold text-xl
-                text-blue-900 
-                hover:text-blue-300
-                dark:text-blue-200 
-                dark:hover:text-blue-900`}
+                text-primary-text
+                hover:text-primary-text/50`}
           >
             PROJECT
           </a>
         </div>
-
+        
+        {/* light dark mode icon */}
         <div className="flex">
-          <div className="bg-transparent p-2 rounded-xl">
+          <div className="bg-transparent p-2 rounded-full">
             <button
-              onClick={() => {
-                setTheme("");
-              }}
+              onClick={toggleDarkMode}
               className={`
-                ${theme ? "dark" : ""} 
-                bg-transparent p-3 rounded-lg 
+                bg-transparent p-3 rounded-full
+                text-primary-text
                 hover:bg-blue-200 
-                text-blue-950 
-                dark:text-blue-200 
                 dark:hover:bg-blue-200/10`}
             >
-              <LuSun size={30} />
-            </button>
-            <button
-              onClick={() => {
-                setTheme("dark");
-              }}
-              className={`
-                ${theme ? "dark" : ""} 
-                bg-transparent p-3 rounded-lg 
-                hover:bg-blue-200 
-                text-blue-950 
-                dark:text-blue-200 
-                dark:hover:bg-blue-300/10`}
-            >
-              <LuMoon size={30} />
+              {darkMode ? <LuSun size={30} /> : <LuMoon size={30} />}
             </button>
           </div>
         </div>
+        
       </div>
     </header>
   );

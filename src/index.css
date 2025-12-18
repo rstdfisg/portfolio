@@ -8,7 +8,6 @@
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #2b1c1c;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -16,10 +15,34 @@
   -moz-osx-font-smoothing: grayscale;
 } */
 
-/* :root {
-   background-color: #000000;
-} */
-
 @theme {
-  --color-awesome: #1fb6ff;
+  --color-primary-background: oklch(0.977 0.013 236.62); /* light default */
+  --color-primary-text: oklch(0.282 0.091 267.935);
+  --color-secondary-text: oklch(0.901 0.058 230.902);
+}
+
+/* oklch(0.216 0.006 56.043); */
+
+@layer theme {
+  .dark {
+      --color-primary-background: oklch(0.129 0.042 264.695);
+      --color-primary-text: oklch(0.809 0.105 251.813);
+      --color-secondary-text: oklch(57.656% 0.02382 101.294);
+    }
+}
+
+.fish-move {
+  animation: fishMove 5s linear infinite;
+}
+
+@keyframes fishMove {
+  0%   { transform: translate(0px, 0px) scaleX(1); }
+  12.5%  { transform: translate(25px, -10px) scaleX(1); }
+  25%  { transform: translate(50px, 0px) scaleX(1); }
+  37.5%  { transform: translate(75px, 10px) scaleX(1); }
+  50% { transform: translate(100px, 0px) scaleX(-1); }
+  62.5%   { transform: translate(75px, 10px) scaleX(-1); }
+  75%  { transform: translate(50px, 0px) scaleX(-1); }
+  87.5%  { transform: translate(25px, -10px) scaleX(-1); }
+  100%  { transform: translate(0px, 0px) scaleX(1); }
 }
