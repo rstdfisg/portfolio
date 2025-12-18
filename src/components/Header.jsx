@@ -9,20 +9,20 @@ function Header({ darkMode, setDarkMode }) {
   return (
     <header
       className={`
-      sticky top-0 z-50
+      fixed top-0 z-50
       bg-transparent
       justify-self-center
       `}
     >
       <div
         className={`
-            flex items-center justify-around p-2 h-16 min-w-3xl
-            shadow-lg
-            rounded-full
-            shadow-blue-300/30
-            dark:shadow-blue-900/40
-            bg-blue-200
-            dark:bg-blue-950`}
+            flex flex-row items-center justify-around p-2 h-16 min-w-3xl
+            shadow-xl ring-1 ring-black/5
+            rounded-full backdrop-blur-xs
+            shadow-blue-300/20
+            dark:shadow-blue-800/10
+            bg-transparent
+            bg-white/5`}
       > 
           {/* fish logo */}
           <div className="w-16 h-16 fish-move">
@@ -47,7 +47,7 @@ function Header({ darkMode, setDarkMode }) {
             ABOUT
           </a>
           <a
-            href="#"
+            href="#section2"
             className={`
                 font-mono font-bold text-xl
                 text-primary-text
@@ -62,11 +62,12 @@ function Header({ darkMode, setDarkMode }) {
           <div className="bg-transparent p-2 rounded-full">
             <button
               onClick={toggleDarkMode}
+              style={{cursor: 'pointer'}}
               className={`
-                bg-transparent p-3 rounded-full
+                bg-transparent p-2 rounded-full
                 text-primary-text
                 hover:bg-blue-200 
-                dark:hover:bg-blue-200/10`}
+                dark:hover:bg-blue-300/30`}
             >
               {darkMode ? <LuSun size={30} /> : <LuMoon size={30} />}
             </button>
