@@ -5,7 +5,6 @@ function Content() {
     <div className={`
       w-full h-screen
       primary-background
-      flex flex-col
       `}>
 
       {/* background blur color */}
@@ -15,11 +14,13 @@ function Content() {
         blur-3xl opacity-20
         bg-sky-300
         dark:bg-sky-700
-        z-10
+        z-0
+        pointer-events-none
+        inset-shadow
         `}
       />
-      <div className="grid gap-32">
-        <section className="flex justify-center min-h-1/2 pt-32 p-16 h-screen">
+      <div className="grid gap-16">
+        <section className="flex justify-center min-h-1/2 pt-32 p-16 h-128">
           <div className="w-full flex">
             <TypeAnimation
               sequence={[
@@ -35,24 +36,23 @@ function Content() {
               ]}
               wrapper="span"
               cursor={true}
-              repeat={0}
+              repeat={Infinity}
               style={{ fontSize: "2em", display: "inline-block" }}
               className="text-primary-text"
             />
             <p>test</p>
           </div>
-
         </section>
         
-        <section className="flex justify-center h-screen" id="section2">
+        <section className="flex justify-center h-screen" id="Project">
           <div className="max-w-4xl w-full">Block 2</div>
         </section>
         <section className="flex justify-center h-screen" id="section3">
-          <div className="max-w-4xl w-full">Block 3</div>
+          <div className="max-w-4xl w-92 overflow-hidden">
+            <img src="./background.jpg" alt="" className="scale-200 brightness-70 contrast-70"/>
+          </div>
         </section>
       </div>
-
-
     </div>
   );
 }

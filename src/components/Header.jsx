@@ -6,22 +6,23 @@ function Header({ darkMode, setDarkMode }) {
     setDarkMode(!darkMode)
   }
 
+  const sectionNames = ["About", "Project"];
+
   return (
     <header
       className={`
-      fixed top-0 z-50
+      fixed top-0 z-50 w-1/2 left-1/2 -translate-x-1/2
       bg-transparent
-      justify-self-center
       `}
     >
       <div
         className={`
             flex flex-row items-center justify-around p-2 h-16 min-w-3xl
-            shadow-xl ring-1 ring-black/5
-            rounded-full backdrop-blur-xs
-            shadow-blue-300/20
+            shadow-xl shadow-blue-300/20 ring-1 ring-black/5
+            rounded-full backdrop-blur-sm
+            backdrop-saturate-120
+            border-2 border-white/10 
             dark:shadow-blue-800/10
-            bg-transparent
             bg-white/5`}
       > 
           {/* fish logo */}
@@ -36,25 +37,17 @@ function Header({ darkMode, setDarkMode }) {
           </div>
         
         <div className="flex space-x-8 p-2">
-          <a
-            href="#"
-            className={`
-                font-mono font-bold text-xl
-                text-primary-text
-                hover:text-primary-text/50
-                `}
-          >
-            ABOUT
-          </a>
-          <a
-            href="#section2"
-            className={`
-                font-mono font-bold text-xl
-                text-primary-text
-                hover:text-primary-text/50`}
-          >
-            PROJECT
-          </a>
+          {sectionNames.map((items, index) => {
+              return (<a
+                key={`${items}${index}`}
+                href={items == "About" ? '#' : `#${items}`}
+                className={`
+                    font-mono font-bold text-base
+                    text-primary-text
+                    hover:text-primary-text/50
+                    transition-colors
+                    `}
+                >{items}</a>)})}
         </div>
         
         {/* light dark mode icon */}
@@ -64,7 +57,7 @@ function Header({ darkMode, setDarkMode }) {
               onClick={toggleDarkMode}
               style={{cursor: 'pointer'}}
               className={`
-                bg-transparent p-2 rounded-full
+                bg-transparent p-2 rounded-full transition-colors
                 text-primary-text
                 hover:bg-blue-200 
                 dark:hover:bg-blue-300/30`}

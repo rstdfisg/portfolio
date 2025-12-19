@@ -3,6 +3,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 :target {
@@ -13,6 +14,9 @@ html {
   --color-primary-background: oklch(0.977 0.013 236.62); /* light default */
   --color-primary-text: oklch(0.282 0.091 267.935);
   --color-secondary-text: oklch(0.901 0.058 230.902);
+
+  --scrollbar-thumb: oklch(0.809 0.105 251.813);
+  --scrollbar-track: oklch(31.667% 0.07133 252.821);
 }
 
 /* oklch(0.216 0.006 56.043); */
