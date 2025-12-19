@@ -13,6 +13,7 @@ function Header({ darkMode, setDarkMode }) {
       className={`
       fixed top-0 z-50 left-1/2 -translate-x-1/2
       bg-transparent w-7/12
+      transition-all
       `}
       id="site-header"
     >
@@ -58,7 +59,7 @@ function Header({ darkMode, setDarkMode }) {
               onClick={toggleDarkMode}
               style={{cursor: 'pointer'}}
               className={`
-                bg-transparent p-2 rounded-full transition-colors
+                bg-transparent p-2 rounded-full transition-all
                 text-primary-text
                 hover:bg-blue-200 
                 dark:hover:bg-blue-300/30`}

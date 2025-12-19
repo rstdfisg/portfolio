@@ -1,13 +1,10 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-html {
+*, html {
   scroll-behavior: smooth;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-:target {
-  scroll-margin-top: 0px;
+  scrollbar-width: thin;
 }
 
 @theme {
@@ -15,7 +12,7 @@ html {
   --color-primary-text: oklch(0.282 0.091 267.935);
   --color-secondary-text: oklch(0.901 0.058 230.902);
 
-  --scrollbar-thumb: oklch(0.809 0.105 251.813);
+  --scrollbar-thumb: oklch(0.707 0.165 254.624);
   --scrollbar-track: oklch(31.667% 0.07133 252.821);
 }
 
@@ -26,6 +23,9 @@ html {
       --color-primary-background: oklch(0.129 0.042 264.695);
       --color-primary-text: oklch(0.809 0.105 251.813);
       --color-secondary-text: oklch(57.656% 0.02382 101.294);
+      --scrollbar-track: oklch(0.129 0.042 264.695);
+      --scrollbar-thumb: oklch(0.809 0.105 251.813);
+
     }
 }
 
@@ -47,4 +47,8 @@ html {
 
 #site-header {
   transition: all .4s ease;
+}
+
+#back-to-top-button {
+  transition: all .4s ease-in-out
 }

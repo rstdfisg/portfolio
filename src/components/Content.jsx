@@ -2,10 +2,7 @@ import { TypeAnimation } from "react-type-animation";
 
 function Content() {
   return (
-    <div className={`
-      w-full h-screen
-      primary-background
-      `}>
+    <div className={`bg-transparent`}>
 
       {/* background blur color */}
       <div className={`
@@ -22,6 +19,9 @@ function Content() {
       <div className="grid gap-16">
         <section className="flex justify-center min-h-1/2 pt-32 p-16 h-128">
           <div className="w-full flex">
+          <div className="max-w-4xl w-92 overflow-hidden">
+            <img src="./rstdfisg.webp" alt="" className="scale-200 brightness-70 contrast-70"/>
+          </div>
             <TypeAnimation
               sequence={[
                 "My name is 87", // Types 'One's
@@ -47,10 +47,7 @@ function Content() {
         <section className="flex justify-center h-screen" id="Project">
           <div className="max-w-4xl w-full">Block 2</div>
         </section>
-        <section className="flex justify-center h-screen" id="section3">
-          <div className="max-w-4xl w-92 overflow-hidden">
-            <img src="./background.jpg" alt="" className="scale-200 brightness-70 contrast-70"/>
-          </div>
+        <section className="flex justify-center h-screen" id="test">
         </section>
       </div>
     </div>
