@@ -44,3 +44,7 @@ html {
   87.5%  { transform: translate(0px, -10px) scaleX(-1); }
   100%  { transform: translate(-25px, 0px) scaleX(1); }
 }
+
+#site-header {
+  transition: all .4s ease;
+}

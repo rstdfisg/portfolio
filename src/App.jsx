@@ -8,7 +8,6 @@ function App() {
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
-
     if (darkMode) {
       document.documentElement.classList.add('dark');
       document.documentElement.style.setProperty(
@@ -32,9 +31,26 @@ function App() {
     });
   }
 
+  // sticky header
+  // useEffect(() => {
+  //   var prevScrollPos = window.pageYOffset; // Store the initial scroll position
+  //   window.onscroll = function() {
+  //     var currentScrollPos = window.pageYOffset;
+  //     if (prevScrollPos > currentScrollPos) {
+  //         // Scrolling up - show header
+  //         document.getElementById("site-header").style.top = "0"
+  //     } else {
+  //         // Scrolling down - hide header (once past the header's height)
+  //         document.getElementById("site-header").style.top = "-70px"
+  //     }
+  //     prevScrollPos = currentScrollPos;
+  //   };
+  //   return () => {window.onscroll = () => {}}
+  // })
+
   return (
     <>
-      <div className="bg-primary-background justify-center">
+      <div className="bg-primary-background min-w-5xl">
         <Header darkMode={darkMode} setDarkMode={setDarkMode} />
         <Content darkMode={darkMode} setDarkMode={setDarkMode}/>
 

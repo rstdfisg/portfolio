@@ -11,13 +11,14 @@ function Header({ darkMode, setDarkMode }) {
   return (
     <header
       className={`
-      fixed top-0 z-50 w-1/2 left-1/2 -translate-x-1/2
-      bg-transparent
+      fixed top-0 z-50 left-1/2 -translate-x-1/2
+      bg-transparent w-7/12
       `}
+      id="site-header"
     >
       <div
         className={`
-            flex flex-row items-center justify-around p-2 h-16 min-w-3xl
+            flex flex-row items-center justify-around p-2 h-16
             shadow-xl shadow-blue-300/20 ring-1 ring-black/5
             rounded-full backdrop-blur-sm
             backdrop-saturate-120
@@ -26,12 +27,12 @@ function Header({ darkMode, setDarkMode }) {
             bg-white/5`}
       > 
           {/* fish logo */}
-          <div className="w-16 h-16 fish-move">
+          <div className="w-16 h-16 fish-move m-min-24">
             <a href="#">
               <img
                 src="/fish.svg"
                 alt="fish logo"
-                className="w-16 h-16 object-cover"
+                className="w-16 h-16 object-cover m-min-16"
               />
             </a>
           </div>
