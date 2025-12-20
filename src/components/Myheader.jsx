@@ -12,7 +12,8 @@ function Header({ darkMode, setDarkMode }) {
     <header
       className={`
       fixed top-0 z-50 left-1/2 -translate-x-1/2
-      bg-transparent w-7/12
+      bg-transparent w-full
+      max-w-7xl min-w-2xl
       transition-all
       `}
       id="site-header"
@@ -29,7 +30,7 @@ function Header({ darkMode, setDarkMode }) {
       > 
           {/* fish logo */}
           <div className="w-16 h-16 fish-move m-min-24">
-            <a href="#">
+            <a href="#" className="w-full h-full">
               <img
                 src="/fish.svg"
                 alt="fish logo"

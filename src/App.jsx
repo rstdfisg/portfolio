@@ -13,8 +13,21 @@ function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    // layout border for debug
+    //  if (darkMode) {
+    //   const allElements = document.querySelectorAll('*');
+    //   allElements.forEach(element => {
+    //       element.style.border = '1px dashed white';
+    //   });
+    // } else {
+    //   const allElements = document.querySelectorAll('*');
+    //   allElements.forEach(element => {
+    //       element.style.border = '1px dashed black';
+    //   });
+    // }
+
   }, [darkMode]);
-  
+
   const goTop = () => {
     window.scrollTo({
       top: 0,
@@ -40,6 +53,7 @@ function App() {
   //   return () => {window.onscroll = () => {}}
   // })
   
+  
   // hide or show back to top button 
   useEffect(() => {
     window.onscroll = () => {
@@ -54,11 +68,11 @@ function App() {
 
   return (
     <>
-      <div className="bg-primary-background min-w-5xl flex flex-col transition-all">
-
-        <Header darkMode={darkMode} setDarkMode={setDarkMode} />
+      <div className="bg-primary-background max-w-7xl flex flex-col transition-all mx-auto p-2">
+        
+        <Header darkMode={darkMode} setDarkMode={setDarkMode}/>
         <Content darkMode={darkMode} setDarkMode={setDarkMode}/>
-
+        
         <footer className="w-full primary-background"> 123
           <div id="back-to-top-button" className="fixed right-5 z-50">
             <button
