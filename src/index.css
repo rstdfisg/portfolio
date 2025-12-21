@@ -5,15 +5,19 @@
   scroll-behavior: smooth;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
+  scroll-padding-top: 80px;
 }
 
 @theme {
   --color-primary-background: oklch(0.977 0.013 236.62); /* light default */
-  --color-primary-text: oklch(0.282 0.091 267.935);
-  --color-secondary-text: oklch(0.901 0.058 230.902);
-
+  --color-primary-text: oklch(37.9% 0.146 265.522);
+  
+  --color-main-text: oklch(37.2% 0.044 257.287);
+  --color-gray-text: oklch(55.4% 0.046 257.417);
+  
   --scrollbar-thumb: oklch(0.707 0.165 254.624);
   --scrollbar-track: oklch(0.977 0.013 236.62);
+  --breakpoint-se: 22rem;
 }
 
 /* oklch(0.216 0.006 56.043); */
@@ -22,7 +26,10 @@
   .dark {
       --color-primary-background: oklch(0.129 0.042 264.695);
       --color-primary-text: oklch(0.809 0.105 251.813);
-      --color-secondary-text: oklch(57.656% 0.02382 101.294);
+
+      --color-main-text: oklch(96.8% 0.007 247.896);
+      --color-gray-text: oklch(70.4% 0.04 256.788);
+
       --scrollbar-track: oklch(0.129 0.042 264.695);
       --scrollbar-thumb: oklch(0.809 0.105 251.813);
     }
@@ -45,7 +52,11 @@
 }
 
 #site-header {
-  transition: all .4s ease;
+  transition: all .4s linear;
+}
+
+#sidebar {
+  transition: all .3s ease-in-out;
 }
 
 #back-to-top-button {

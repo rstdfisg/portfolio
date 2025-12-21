@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import Header from "./components/Myheader.jsx";
 import Content from "./components/Content.jsx";
 
@@ -9,23 +10,12 @@ function App() {
 
   useEffect(() => {
     if (darkMode) {
-      document.documentElement.classList.add('dark');
+      document.documentElement.classList.add('dark');document
+      document.querySelector("meta[name='theme-color']").setAttribute("content", "#02061866");
     } else {
       document.documentElement.classList.remove('dark');
+      document.querySelector("meta[name='theme-color']").setAttribute("content", "#f0f9ff66");
     }
-    // layout border for debug
-    //  if (darkMode) {
-    //   const allElements = document.querySelectorAll('*');
-    //   allElements.forEach(element => {
-    //       element.style.border = '1px dashed white';
-    //   });
-    // } else {
-    //   const allElements = document.querySelectorAll('*');
-    //   allElements.forEach(element => {
-    //       element.style.border = '1px dashed black';
-    //   });
-    // }
-
   }, [darkMode]);
 
   const goTop = () => {
@@ -37,43 +27,54 @@ function App() {
   }
 
   // sticky header
-  // useEffect(() => {
-  //   let prevScrollPos = window.pageYOffset; // Store the initial scroll position
-  //   window.onscroll = function() {
-  //     let currentScrollPos = window.pageYOffset;
-  //     if (prevScrollPos > currentScrollPos) {
-  //         // Scrolling up - show header
-  //         document.getElementById("site-header").style.top = "0"
-  //     } else {
-  //         // Scrolling down - hide header (once past the header's height)
-  //         document.getElementById("site-header").style.top = "-70px"
-  //     }
-  //     prevScrollPos = currentScrollPos;
-  //   };
-  //   return () => {window.onscroll = () => {}}
-  // })
-  
-  
-  // hide or show back to top button 
   useEffect(() => {
-    window.onscroll = () => {
-      let currentScrollPos = window.pageYOffset;
-      let button = document.getElementById("back-to-top-button");
-      if (currentScrollPos >= 600) {
-        button.style.bottom = "20px";
-      } else {
-        button.style.bottom = "-70px";
-      }
-    }})
+    let prevScrollPos = window.pageYOffset; // Store the initial scroll position
+    let timeoutID = null;
 
+    window.onscroll = function() {
+      let currentScrollPos = window.pageYOffset;
+      if (currentScrollPos > 200) {
+        if (prevScrollPos > currentScrollPos) {
+            // Scrolling up - show header
+            clearTimeout(timeoutID);
+            timeoutID = null;
+            document.getElementById("site-header").style.top = "0"
+        } else {
+            // Scrolling down - hide header
+            if (timeoutID === null) {
+              timeoutID = setTimeout(() => {
+                document.getElementById("site-header").style.top = "-70px"
+                timeoutID = null;
+              }, 700);
+            }
+        }
+      }
+      prevScrollPos = currentScrollPos;
+
+      // hide or show back to top button 
+      if (currentScrollPos >= 600) {
+        document.getElementById("back-to-top-button").style.bottom = "20px";
+      } else {
+        document.getElementById("back-to-top-button").style.bottom = "-70px";
+      }
+    };
+    return () => {window.onscroll = () => {}}
+  })
+  
   return (
     <>
-      <div className="bg-primary-background max-w-7xl flex flex-col transition-all mx-auto p-2">
-        
-        <Header darkMode={darkMode} setDarkMode={setDarkMode}/>
-        <Content darkMode={darkMode} setDarkMode={setDarkMode}/>
-        
-        <footer className="w-full primary-background"> 123
+      <div className="bg-primary-background flex flex-col items-center transition-all mx-auto relative overflow-clip">
+
+
+        <Header darkMode={darkMode} setDarkMode={setDarkMode} />
+        <Content/>
+
+        <footer className="bg-transparent flex flex-col items-center mt-96">
+          <div className="">
+            <p className="text-xs text-main-text">2025 design by Rstdfisg 🐟🐟</p>
+          </div>
+          
+          {/* back top top button */}
           <div id="back-to-top-button" className="fixed right-5 z-50">
             <button
               className={`
@@ -93,7 +94,7 @@ function App() {
               style={{cursor: 'pointer'}}
               onClick={goTop}
             >
-              <FaArrowUp size={40}/>
+              <FaArrowUp size={25}/>
             </button>
           </div>
         </footer>
