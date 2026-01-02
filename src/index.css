@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-*, html {
+*,
+html {
   scroll-behavior: smooth;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
@@ -11,10 +12,10 @@
 @theme {
   --color-primary-background: oklch(0.977 0.013 236.62); /* light default */
   --color-primary-text: oklch(37.9% 0.146 265.522);
-  
+
   --color-main-text: oklch(37.2% 0.044 257.287);
   --color-gray-text: oklch(55.4% 0.046 257.417);
-  
+
   --scrollbar-thumb: oklch(0.707 0.165 254.624);
   --scrollbar-track: oklch(0.977 0.013 236.62);
   --breakpoint-se: 22rem;
@@ -24,15 +25,15 @@
 
 @layer theme {
   .dark {
-      --color-primary-background: oklch(0.129 0.042 264.695);
-      --color-primary-text: oklch(0.809 0.105 251.813);
+    --color-primary-background: oklch(0.129 0.042 264.695);
+    --color-primary-text: oklch(0.809 0.105 251.813);
 
-      --color-main-text: oklch(96.8% 0.007 247.896);
-      --color-gray-text: oklch(70.4% 0.04 256.788);
+    --color-main-text: oklch(96.8% 0.007 247.896);
+    --color-gray-text: oklch(70.4% 0.04 256.788);
 
-      --scrollbar-track: oklch(0.129 0.042 264.695);
-      --scrollbar-thumb: oklch(0.809 0.105 251.813);
-    }
+    --scrollbar-track: oklch(0.129 0.042 264.695);
+    --scrollbar-thumb: oklch(0.809 0.105 251.813);
+  }
 }
 
 .fish-move {
@@ -40,25 +41,43 @@
 }
 
 @keyframes fishMove {
-  0%   { transform: translate(-25px, 0px) scaleX(1); }
-  12.5%  { transform: translate(0px, -10px) scaleX(1); }
-  25%  { transform: translate(25px, 0px) scaleX(1); }
-  37.5%  { transform: translate(50px, 10px) scaleX(1); }
-  50% { transform: translate(75px, 0px) scaleX(-1); }
-  62.5%   { transform: translate(50px, 10px) scaleX(-1); }
-  75%  { transform: translate(25px, 0px) scaleX(-1); }
-  87.5%  { transform: translate(0px, -10px) scaleX(-1); }
-  100%  { transform: translate(-25px, 0px) scaleX(1); }
+  0% {
+    transform: translate(-25px, 0px) scaleX(1);
+  }
+  12.5% {
+    transform: translate(0px, -10px) scaleX(1);
+  }
+  25% {
+    transform: translate(25px, 0px) scaleX(1);
+  }
+  37.5% {
+    transform: translate(50px, 10px) scaleX(1);
+  }
+  50% {
+    transform: translate(75px, 0px) scaleX(-1);
+  }
+  62.5% {
+    transform: translate(50px, 10px) scaleX(-1);
+  }
+  75% {
+    transform: translate(25px, 0px) scaleX(-1);
+  }
+  87.5% {
+    transform: translate(0px, -10px) scaleX(-1);
+  }
+  100% {
+    transform: translate(-25px, 0px) scaleX(1);
+  }
 }
 
 #site-header {
-  transition: all .4s linear;
+  transition: all 0.4s linear;
 }
 
 #sidebar {
-  transition: all .3s ease-in-out;
+  transition: all 0.3s ease-in-out;
 }
 
 #back-to-top-button {
-  transition: all .4s ease-in-out
+  transition: all 0.4s ease-in-out;
 }

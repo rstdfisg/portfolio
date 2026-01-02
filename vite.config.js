@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     hmr: {
-      host: 'localhost',
+      host: "localhost",
     },
     host: true,
     watch: {
