@@ -10,11 +10,9 @@ function App() {
 
   useEffect(() => {
     if (darkMode) {
-      document.documentElement.classList.add('dark');document
-      document.querySelector("meta[name='theme-color']").setAttribute("content", "#02061866");
+      document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
-      document.querySelector("meta[name='theme-color']").setAttribute("content", "#f0f9ff66");
     }
   }, [darkMode]);
 

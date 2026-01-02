@@ -73,13 +73,19 @@ function LogoBoard() {
             "PyTorch",
             "ONNX"
         ]
-
+    const generateUUID = () => {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            var r = Math.random() * 16 | 0;
+            var v = c == 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
     return (
         <div className="flex flex-wrap gap-2 p-1 min-w-36">
             {
                 srcList.map((src, index) => {
                     return (
-                        <LogoCard key={crypto.randomUUID()}>
+                        <LogoCard key={generateUUID()}>
                             <div className='overflow-hidden bg-transparent w-full p-1'>
                                  <img src={src} className="p-1"></img>
                             </div>
