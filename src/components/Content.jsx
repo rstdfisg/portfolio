@@ -6,9 +6,13 @@ import { FaOrcid } from "react-icons/fa6";
 
 import headLogo from "../assets/rstdfisg.webp";
 import judyPhoto from "../assets/judy.webp";
+import project1img from "../assets/steady_vortex.webp"
+import project2img from "../assets/project2.webp";
+
 import LogoBoard from "./LogoBoard";
 import Timeline from "./Timeline";
 import Header from "./Myheader";
+import ProjectCard from "./ProjectCard";
 
 function Content() {
   return (
@@ -141,7 +145,7 @@ function Content() {
           <div className="w-full flex flex-col gap-8">
             <div
               className={`
-              p-1 font-mono font-bold text-4xl 
+              p-1 font-mono font-bold text-4xl
               w-fit text-transparent bg-clip-text
               bg-gradient-to-r from-cyan-500 via-sky-600 to-indigo-700
               dark:from-cyan-300 dark:via-blue-400 dark:to-indigo-400
@@ -149,14 +153,27 @@ function Content() {
             >
               Projects
             </div>
-          </div>
 
-          <div className="mt-4">
-            <Link to="/blog">
-              <button className="px-4 py-2 font-semibold text-white bg-blue-500 rounded hover:bg-blue-700">
-                Project link
-              </button>
-            </Link>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+              <ProjectCard
+                title="Vortex Formation in Rotating Bose-Einstein Condensates"
+                description="A GPU-accelerated numerical simulation solver for studying quantized vortex dynamics in rotating ultracold quantum gases."
+                image={project1img}
+                link="/projects/project1"
+              />
+              <ProjectCard
+                title="Soft-Body Physics Simulation"
+                description="An interactive physics simulator demonstrating soft-body dynamics with Verlet integration. Built with C++ and SFML for real-time visualization of deformable objects."
+                image={project2img}
+                link="/projects/project2"
+              />
+              {/* <ProjectCard
+                title="Cloud Infrastructure Automation"
+                description="Automated deployment and management system for cloud infrastructure. Streamlines DevOps workflows with one-click deployments, automated scaling, and comprehensive monitoring. Supports multiple cloud providers and reduces operational overhead significantly."
+                image={judyPhoto}
+                link="/projects/project3"
+              /> */}
+            </div>
           </div>
         </section>
 

@@ -1,13 +1,19 @@
-import { useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useRef, lazy, Suspense } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Content from "./components/Content.jsx";
-import Blog from "./pages/Blog.jsx";
+const Project1 = lazy(() => import("./pages/Project1.jsx"));
+const Project2 = lazy(() => import("./pages/Project2.jsx"));
+const Project3 = lazy(() => import("./pages/Project3.jsx"));
 
 import { FaArrowUp } from "react-icons/fa6";
 import { ThemeProvider } from "./ThemeProvider.jsx";
 
 function App() {
+  const location = useLocation();
+  const prevScrollPosRef = useRef(0);
+  const timeoutIDRef = useRef(null);
+
   const goTop = () => {
     window.scrollTo({
       top: 0,
@@ -16,30 +22,50 @@ function App() {
     });
   };
 
+  // Reset scroll and header on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    prevScrollPosRef.current = 0;
+
+    // Clear any pending timeout
+    if (timeoutIDRef.current !== null) {
+      clearTimeout(timeoutIDRef.current);
+      timeoutIDRef.current = null;
+    }
+
+    const header = document.getElementById("site-header");
+    if (header) {
+      header.style.top = "0";
+    }
+    const backToTopBtn = document.getElementById("back-to-top-button");
+    if (backToTopBtn) {
+      backToTopBtn.style.bottom = "-70px";
+    }
+  }, [location.pathname]);
+
   // sticky header
   useEffect(() => {
-    let prevScrollPos = window.pageYOffset; // Store the initial scroll position
-    let timeoutID = null;
-
     window.onscroll = function () {
       let currentScrollPos = window.pageYOffset;
       if (currentScrollPos > 600) {
-        if (prevScrollPos > currentScrollPos) {
+        if (prevScrollPosRef.current > currentScrollPos) {
           // Scrolling up - show header
-          clearTimeout(timeoutID);
-          timeoutID = null;
+          if (timeoutIDRef.current !== null) {
+            clearTimeout(timeoutIDRef.current);
+            timeoutIDRef.current = null;
+          }
           document.getElementById("site-header").style.top = "0";
         } else {
           // Scrolling down - hide header
-          if (timeoutID === null) {
-            timeoutID = setTimeout(() => {
+          if (timeoutIDRef.current === null) {
+            timeoutIDRef.current = setTimeout(() => {
               document.getElementById("site-header").style.top = "-70px";
-              timeoutID = null;
+              timeoutIDRef.current = null;
             }, 700);
           }
         }
       }
-      prevScrollPos = currentScrollPos;
+      prevScrollPosRef.current = currentScrollPos;
 
       // hide or show back to top button
       if (currentScrollPos >= 600) {
@@ -57,10 +83,18 @@ function App() {
     <>
       <div className="bg-primary-background flex flex-col items-center transition-all mx-auto relative overflow-clip">
         <ThemeProvider>
-          <Routes>
-            <Route path="/" element={<Content />} />
-            <Route path="/blog" element={<Blog />} />
-          </Routes>
+          <Suspense fallback={
+            <div className="flex items-center justify-center min-h-screen">
+              <div className="text-primary-text text-xl font-mono">Loading...</div>
+            </div>
+          }>
+            <Routes>
+              <Route path="/" element={<Content />} />
+              <Route path="/projects/project1" element={<Project1 />} />
+              <Route path="/projects/project2" element={<Project2 />} />
+              <Route path="/projects/project3" element={<Project3 />} />
+            </Routes>
+          </Suspense>
         </ThemeProvider>
 
         <footer className="bg-transparent flex flex-col items-center mt-96">

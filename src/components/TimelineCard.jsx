@@ -2,9 +2,9 @@ function TimelineCard({ company, time, title, description, children }) {
   return (
     <div
       className={`
-            flex flex-col rounded-2xl shadow-xl ring-1 ring-black/5 backdrop-blur-sm 
+            flex flex-col rounded-2xl shadow-xl ring-1 ring-black/5 backdrop-blur-sm
             backdrop-saturate-120 border-2 border-white/10 dark:shadow-blue-800/10 bg-white/5
-            p-4 se:max-w-118 max-w-72
+            p-4 w-full max-w-md min-h-40
             `}
     >
       {/* <div className="w-108 invisible"></div> */}

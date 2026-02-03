@@ -4,8 +4,8 @@ import TimelineCard from "./TimelineCard";
 
 function Timeline() {
   return (
-    <div className="md:grid md:grid-cols-2 md:gap-2 flex flex-col gap-20 mt-1 justify-center">
-      <div className="flex flex-col items-center gap-8">
+    <div className="md:grid md:grid-cols-2 md:gap-8 flex flex-col gap-20 mt-1 justify-center">
+      <div className="flex flex-col items-center md:items-start gap-8 w-full">
         <div className="w-fit text-main-text flex flex-row gap-6">
           <div className="flex flex-col justify-center">
             <img src={briefcase} className="object-contain max-h-6 max-w-6 grayscale invert-20 dark:invert-100" />
@@ -60,7 +60,7 @@ function Timeline() {
         />
       </div>
 
-      <div className="flex flex-col items-center gap-8">
+      <div className="flex flex-col items-center md:items-start gap-8 w-full">
         <div className="w-fit text-main-text flex flex-row gap-6 max-h-9">
           <div className="flex flex-col justify-center">
             <img src={education} className="max-w-7 max-h-7 grayscale invert-20 dark:invert-100" />
