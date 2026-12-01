@@ -1,16 +1,54 @@
-# React + Vite
+# Yu MengZhe · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio of Yu MengZhe, an AI/ML engineer with a physics background.
 
-Currently, two official plugins are available:
+**Live site:** https://rstdfisg.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Highlights
 
-## React Compiler
+- **Project write-ups in Markdown** with LaTeX math (KaTeX) and syntax-highlighted code
+- **Light / dark theme** that follows the OS setting and remembers your choice
+- **Responsive layout** with a collapsible side menu on small screens
+- **Demo slots**: project pages can embed live React components (e.g. interactive simulations) inside the Markdown
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Projects featured
 
-## Expanding the ESLint configuration
+| Project | Stack | Source |
+|---|---|---|
+| Vortex Formation in Rotating Bose-Einstein Condensates | Python, CuPy, spectral methods | [simpleBECModel](https://github.com/rstdfisg/simpleBECModel) |
+| Soft-Body Physics Simulation | C++, SFML, Verlet integration | [soft-body](https://github.com/rstdfisg/soft-body) |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech stack
+
+React 19 · React Router 7 · Vite · Tailwind CSS 4 · react-markdown · remark-math / rehype-katex · Deployed on Vercel
+
+## Development
+
+```bash
+npm install
+npm run dev       # dev server with HMR
+npm run build     # production build to dist/
+npm run preview   # serve the production build
+npm run lint
+```
+
+## Adding a project
+
+1. Write the content in `src/content/<name>.md`.
+2. Create `src/pages/<Name>.jsx` that imports the Markdown with `?raw` and renders `<MarkdownReader>`.
+3. Add a lazy-loaded route in `src/App.jsx`.
+4. Add a `ProjectCard` (with `tags`) in `src/components/Content.jsx`.
+
+To place a React component inside the Markdown, add a slot block where it should appear:
+
+````md
+```slot
+demo
+```
+````
+
+and pass it from the page: `<MarkdownReader content={md} slots={{ demo: <MyDemo /> }} />`. `DemoSlot` provides a 16:9 "coming soon" placeholder until the real component is ready.
+
+## License
+
+Copyright (c) Yu MengZhe. All rights reserved. This repository is public for viewing only; see [LICENSE](LICENSE). Please do not reuse the code, text, or images without permission.
