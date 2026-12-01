@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
+import cpp from 'react-syntax-highlighter/dist/esm/languages/prism/cpp';
+import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash';
+import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
+import json from 'react-syntax-highlighter/dist/esm/languages/prism/json';
 import 'katex/dist/katex.min.css';
 import './MarkdownReader.css';
 import { getImageUrl } from '../utils/imageLoader';
@@ -22,6 +27,14 @@ import { getImageUrl } from '../utils/imageLoader';
  * Styling: headings and body use the main text color; blue is reserved for
  * links, amber for the h2 marker. Width and side padding come from the page.
  */
+
+// Only the languages used in the write-ups are bundled (the full Prism build
+// is ~300 languages and about 600 kB). Add a register call for a new language.
+SyntaxHighlighter.registerLanguage('python', python);
+SyntaxHighlighter.registerLanguage('cpp', cpp);
+SyntaxHighlighter.registerLanguage('bash', bash);
+SyntaxHighlighter.registerLanguage('javascript', javascript);
+SyntaxHighlighter.registerLanguage('json', json);
 
 const isDarkNow = () => document.documentElement.classList.contains('dark');
 
