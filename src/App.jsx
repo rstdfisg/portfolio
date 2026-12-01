@@ -4,10 +4,9 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Content from "./components/Content.jsx";
 const Project1 = lazy(() => import("./pages/Project1.jsx"));
 const Project2 = lazy(() => import("./pages/Project2.jsx"));
-const Project3 = lazy(() => import("./pages/Project3.jsx"));
 
 import { FaArrowUp } from "react-icons/fa6";
-import { ThemeProvider } from "./ThemeProvider.jsx";
+import judyPhoto from "./assets/judy.webp";
 
 function App() {
   const location = useLocation();
@@ -22,10 +21,19 @@ function App() {
     });
   };
 
-  // Reset scroll and header on route change
+  // On page change: jump (no smooth scroll) to the #hash target if there is one,
+  // e.g. "/#Projects" from a project page, otherwise to the top.
+  // Runs on pathname only, so in-page "#section" anchor clicks keep the
+  // browser's own smooth scroll.
   useEffect(() => {
-    window.scrollTo(0, 0);
-    prevScrollPosRef.current = 0;
+    const hash = window.location.hash;
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+    prevScrollPosRef.current = window.scrollY;
 
     // Clear any pending timeout
     if (timeoutIDRef.current !== null) {
@@ -81,25 +89,38 @@ function App() {
 
   return (
     <>
-      <div className="bg-primary-background flex flex-col items-center transition-all mx-auto relative overflow-clip">
-        <ThemeProvider>
-          <Suspense fallback={
-            <div className="flex items-center justify-center min-h-screen">
-              <div className="text-primary-text text-xl font-mono">Loading...</div>
+      <div className="bg-primary-background lattice-bg flex flex-col items-center min-h-screen transition-colors mx-auto relative overflow-clip">
+        <Suspense fallback={
+          <div className="flex items-center justify-center min-h-screen" role="status">
+            <div className="flex items-center gap-3 text-gray-text font-mono text-sm">
+              <span className="size-2 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+              Loading…
             </div>
-          }>
-            <Routes>
-              <Route path="/" element={<Content />} />
-              <Route path="/projects/project1" element={<Project1 />} />
-              <Route path="/projects/project2" element={<Project2 />} />
-              <Route path="/projects/project3" element={<Project3 />} />
-            </Routes>
-          </Suspense>
-        </ThemeProvider>
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<Content />} />
+            <Route path="/projects/project1" element={<Project1 />} />
+            <Route path="/projects/project2" element={<Project2 />} />
+            <Route path="*" element={<Content />} />
+          </Routes>
+        </Suspense>
 
-        <footer className="bg-transparent flex flex-col items-center mt-96">
-          <div className="">
-            <p className="text-xs text-main-text">2025 design by Rstdfisg 🐟🐟</p>
+        <footer className="bg-transparent flex flex-col items-center gap-6 mt-32 mb-8 px-4">
+          <div className="flex items-center gap-4 rounded-2xl sm:rounded-full bg-surface border border-line shadow-sm pl-1.5 pr-5 sm:pr-6 py-1.5">
+            <img
+              src={judyPhoto}
+              alt="Judy, a tabby and white cat"
+              className="size-14 rounded-full object-cover object-[50%_25%]"
+            />
+            <div className="text-left">
+              <p className="font-bold text-main-text text-sm">Judy says hi</p>
+              <p className="text-gray-text text-sm">Nice to meet you. Please feed me ♥︎♥︎</p>
+            </div>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-xs text-gray-text text-center">
+            <p>© {new Date().getFullYear()} Yu MengZhe. All rights reserved.</p>
+            <p>Design by Rstdfisg 🐟🐟</p>
           </div>
 
           {/* back top top button */}
@@ -108,11 +129,10 @@ function App() {
               className={`
                 rounded-full
                 p-3
-                bg-white/5
-                border-2 border-white/10 
-                backdrop-saturate-120 backdrop-blur-sm
-                shadow-xl shadow-blue-300/10
-                dark:shadow-blue-800/20
+                bg-surface/80
+                border border-line
+                backdrop-blur-sm
+                shadow-md
                 inset-0 transition-colors
                 text-primary-text
                 hover:text-secondary-text 
@@ -123,6 +143,7 @@ function App() {
                 cursor: "pointer",
               }}
               onClick={goTop}
+              aria-label="Back to top"
             >
               <FaArrowUp size={25} />
             </button>

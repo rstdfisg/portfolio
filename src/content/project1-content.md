@@ -1,6 +1,8 @@
 # Vortex Formation in Rotating Bose-Einstein Condensates
 
-![Vortex Formation](vortex.webp)
+```slot
+animation
+```
 
 A GPU-accelerated numerical simulation solver for studying quantized vortex dynamics in rotating ultracold quantum gases.
 
@@ -106,7 +108,7 @@ class DissipationModel_GPU:
 
     def create_H_operator(self):
         """
-        Hamitonian operator for different direction
+        Hamiltonian operator for different direction
         """
 
     def update(self, t_start, t_end, dt=1e-3):
@@ -135,7 +137,7 @@ cupy-cuda11x>=10.0.0
 matplotlib>=3.4.0
 ```
 
-## files
+## Files
 
 - **SteadyStateModel.py** — Ground state solver via gradient descent
 - **TimeEvolutionModel.py** — CPU-based dynamics solver
@@ -145,7 +147,7 @@ matplotlib>=3.4.0
 
 ## Physical Significance
 
-This solver achieve:
+This solver:
 
 1. Resolves vortex cores at **high spatial resolution**
 2. Handles energy dissipation with **controlled numerical error**

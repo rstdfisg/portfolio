@@ -25,6 +25,7 @@ export default defineConfig([
         "error",
         {
           varsIgnorePattern: "^[A-Z_]",
+          argsIgnorePattern: "^_",
         },
       ],
     },

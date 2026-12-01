@@ -1,6 +1,8 @@
 # Soft-Body Physics Simulation
 
-![Project Banner](project2.webp)
+```slot
+demo
+```
 
 An interactive physics simulation that demonstrates soft-body dynamics using Verlet integration. Built with C++ and SFML, it provides real-time visualization of deformable objects responding to physical forces and constraints.
 
@@ -60,3 +62,7 @@ if (node1->pinned && node2->pinned) {
 ```
 
 These approximations allow the simulation to handle complex cloth structures with many constraints while maintaining real-time performance, demonstrating how practical physics simulations often prioritize smoothness and interactivity over numerical precision.
+
+---
+
+For implementation details and source code, visit the [GitHub repository](https://github.com/rstdfisg/soft-body).

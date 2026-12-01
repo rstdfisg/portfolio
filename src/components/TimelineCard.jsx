@@ -1,17 +1,18 @@
-function TimelineCard({ company, time, title, description, children }) {
+import IconBadge from "./IconBadge";
+
+// Card for one timeline entry. The date is shown here only on phones;
+// from md up the timeline shows it in its own left column.
+function TimelineCard({ company, time, title, icon, children }) {
   return (
-    <div
-      className={`
-            flex flex-col rounded-2xl shadow-xl ring-1 ring-black/5 backdrop-blur-sm
-            backdrop-saturate-120 border-2 border-white/10 dark:shadow-blue-800/10 bg-white/5
-            p-4 w-full max-w-md min-h-40
-            `}
-    >
-      {/* <div className="w-108 invisible"></div> */}
-      <div className="font-bold text-primary-text text-[18px]">{time}</div>
-      <div className="text-main-text text-[13px] tracking-tighter font-bold">{company}</div>
-      <div className="italic text-gray-text text-[14px]">{title}</div>
-      <div className="text-main-text text-[14px] pl-4 pt-2">{description}</div>
+    <div className="flex flex-col gap-1 rounded-2xl bg-surface border border-line shadow-sm p-5 w-full">
+      {time && <div className="md:hidden font-mono font-bold text-primary-text mb-2">{time}</div>}
+      <div className="flex items-center gap-4">
+        {icon && <IconBadge icon={icon} />}
+        <div className="flex flex-col gap-1 min-w-0">
+          <div className="text-main-text text-base font-semibold leading-normal">{title}</div>
+          <div className="text-gray-text text-sm">{company}</div>
+        </div>
+      </div>
       {children}
     </div>
   );

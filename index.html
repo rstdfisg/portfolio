@@ -2,11 +2,48 @@
 <html lang="en" class="bg-primary-background transition-all">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" type="image/svg+xml" href="/fish.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Rstdfisg 🐟🐟🐟</title>
+
+    <title>Yu MengZhe · AI/ML Engineer</title>
+    <meta
+      name="description"
+      content="Yu MengZhe — Senior AI/ML engineer with a physics background. Machine learning, physics-based modeling, numerical simulation, and full-stack AI services."
+    />
+    <link rel="canonical" href="https://rstdfisg.vercel.app/" />
+
+    <!-- Link previews (LinkedIn, Facebook, Slack, Messenger, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Yu MengZhe" />
+    <meta property="og:title" content="Yu MengZhe · AI/ML Engineer" />
+    <meta
+      property="og:description"
+      content="Machine learning, physics-based modeling, and numerical simulation."
+    />
+    <meta property="og:url" content="https://rstdfisg.vercel.app/" />
+    <meta property="og:image" content="https://rstdfisg.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020618" media="(prefers-color-scheme: dark)" />
+
+    <!-- Apply the saved or OS theme before first paint (same rule as ThemeProvider) -->
+    <script>
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        if (theme === "dark") document.documentElement.classList.add("dark");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
