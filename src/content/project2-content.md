@@ -1,68 +1,58 @@
 # Soft-Body Physics Simulation
 
+A weekend experiment: how close to real cloth can you get with nothing but points and sticks? I was curious how games make flags and capes move, so I wrote a small cloth simulator in C++ with SFML. Try it:
+
 ```slot
 demo
 ```
 
-An interactive physics simulation that demonstrates soft-body dynamics using Verlet integration. Built with C++ and SFML, it provides real-time visualization of deformable objects responding to physical forces and constraints.
+The demo above is a JavaScript port of the same rules, so it runs right in the page. The original is a desktop program; the code is on [GitHub](https://github.com/rstdfisg/soft-body).
 
-## Implementation Tricks
+## How to play
 
-The edge constraint system uses clever approximations to maintain smooth, real-time performance:
+- **Push**: drag across the cloth and the points near the cursor get pushed away from it, like a gust of wind.
+- **Cut**: switch to cut mode (or right-drag with a mouse) and the sticks under the cursor snap.
+- **Tear**: cut enough and pieces fall away; anything that drops far below the view tears loose.
+- **Reset**: start again with a fresh sheet.
 
-### Single-iteration constraint solving
+## How it works
 
-Instead of iteratively converging to the exact solution (which can be computationally expensive), the algorithm applies corrections in a single pass:
+### Cloth is just points and sticks
+
+The cloth is a grid of points. Each point is joined to its neighbours to the left and above by a stick of fixed length, and every tenth point on the top row is pinned in place. There is no fabric model, no springs, no stiffness constants: the look of cloth comes entirely from gravity pulling the points down and the sticks holding them together.
+
+### Verlet integration: no velocity needed
+
+Most simple physics code stores each point's position and velocity. **Verlet integration** stores the current position and the previous one instead. The velocity is just their difference, so each step is:
 
 ```cpp
-// Calculate distance between nodes
+float decayCoff = (1.0f - drag);
+sf::Vector2f newPos = pos + (pos - prevPos) * decayCoff + a * decayCoff * dt * dt;
+
+prevPos = pos;
+pos = newPos;
+```
+
+This is simple and very stable, and it makes interaction easy. Moving a point by hand automatically gives it the right velocity on the next step, and the push tool works by nudging only `prevPos`, which gives the point a kick without teleporting it.
+
+### Sticks: put the length back
+
+After the points move, each stick is probably too long or too short. The fix is direct: measure the stick, then move its two ends along the stick until it is back to its rest length, half the correction each. If one end is pinned, the other end takes the whole correction:
+
+```cpp
 sf::Vector2f diffvec = pos1 - pos2;
-float distance = length(diffvec);
+float distance = Vector2length<float>(diffvec);
+float diffFactor = (length - distance) / distance;
 
-// Calculate correction factor
-float diffFactor = (desired_length - distance) / distance;
+// Both ends free: split the correction evenly
 sf::Vector2f offset = diffvec * diffFactor * 0.5f;
+node1.setPosition(pos1.x + offset.x, pos1.y + offset.y);
+node2.setPosition(pos2.x - offset.x, pos2.y - offset.y);
 ```
 
-This approximation trades perfect accuracy for speed, making it ideal for interactive simulations.
+Each frame does this once for every stick. A single pass does not fully fix every length, because correcting one stick disturbs its neighbours, so the cloth stretches a little under its own weight. Running more passes per frame makes it stiffer. One pass is cheap and looks soft and fabric-like, which is the trade-off this project goes for.
 
-### Symmetric relaxation
+## Further reading
 
-When updating edge constraints, the correction is split equally between connected nodes using a **0.5 scale factor**:
-
-```cpp
-if (!node1->pinned && !node2->pinned) {
-    // Both nodes free - split correction equally
-    node1->pos += offset * 0.5f;
-    node2->pos -= offset * 0.5f;
-}
-```
-
-This distributes positional errors symmetrically, preventing oscillations and creating smooth, stable cloth behavior.
-
-### Pinning optimization
-
-The algorithm intelligently handles fixed points:
-
-```cpp
-if (node1->pinned && node2->pinned) {
-    // Both pinned - skip update
-    return;
-} else if (node1->pinned) {
-    // Only node1 pinned - apply full correction to node2
-    node2->pos -= offset;
-} else if (node2->pinned) {
-    // Only node2 pinned - apply full correction to node1
-    node1->pos += offset;
-} else {
-    // Both free - split correction
-    node1->pos += offset * 0.5f;
-    node2->pos -= offset * 0.5f;
-}
-```
-
-These approximations allow the simulation to handle complex cloth structures with many constraints while maintaining real-time performance, demonstrating how practical physics simulations often prioritize smoothness and interactivity over numerical precision.
-
----
-
-For implementation details and source code, visit the [GitHub repository](https://github.com/rstdfisg/soft-body).
+- T. Jakobsen, "Advanced Character Physics," Game Developers Conference (2001). The classic write-up of using Verlet integration and stick constraints for cloth and ragdolls in games.
+- L. Verlet, "Computer 'Experiments' on Classical Fluids. I. Thermodynamical Properties of Lennard-Jones Molecules," *Phys. Rev.* **159**, 98 (1967). The original Verlet integration paper, written for molecular dynamics. [doi:10.1103/PhysRev.159.98](https://doi.org/10.1103/PhysRev.159.98)

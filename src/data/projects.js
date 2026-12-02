@@ -5,6 +5,7 @@ import project2img from "../assets/project2.webp";
 // project pages (title, tags, GitHub link, previous/next) all read from here.
 // Order matters: the first project is the featured card on the home page.
 // Set `demo: true` once a project page has a live interactive demo.
+// Set `sideProject: true` for small, curiosity-driven experiments.
 export const projects = [
   {
     title: "Vortex Formation in Rotating Bose-Einstein Condensates",
@@ -18,10 +19,12 @@ export const projects = [
   {
     title: "Soft-Body Physics Simulation",
     description:
-      "An interactive physics simulator demonstrating soft-body dynamics with Verlet integration. Built with C++ and SFML for real-time visualization of deformable objects.",
+      "A weekend experiment in how games make cloth move: points, sticks, and Verlet integration. Written in C++ with SFML, with a playable version right on the page.",
     image: project2img,
     link: "/projects/project2",
     tags: ["C++", "SFML", "Verlet integration"],
     github: "https://github.com/rstdfisg/soft-body",
+    demo: true,
+    sideProject: true,
   },
 ];

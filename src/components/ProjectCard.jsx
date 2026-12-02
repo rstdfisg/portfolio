@@ -5,9 +5,20 @@ import { Link } from "react-router-dom";
  * - layout="vertical": image on top (grid cards)
  * - layout="horizontal": image beside the text from md up, stacked on phones
  * - featured: larger title and description, "Featured" label
+ * - sideProject: "Side project" label (small, curiosity-driven experiments)
  * - demo: shows a "Live demo" badge on the image
  */
-function ProjectCard({ title, description, image, link, tags = [], layout = "vertical", featured = false, demo = false }) {
+function ProjectCard({
+  title,
+  description,
+  image,
+  link,
+  tags = [],
+  layout = "vertical",
+  featured = false,
+  demo = false,
+  sideProject = false,
+}) {
   const horizontal = layout === "horizontal";
 
   return (
@@ -35,8 +46,10 @@ function ProjectCard({ title, description, image, link, tags = [], layout = "ver
         </div>
 
         <div className={`flex flex-col flex-grow ${featured ? "p-6 md:p-8 md:justify-center" : "p-6"}`}>
-          {featured && (
-            <p className="font-mono text-xs uppercase tracking-widest text-accent-text mb-2">Featured</p>
+          {(featured || sideProject) && (
+            <p className="font-mono text-xs uppercase tracking-widest text-accent-text mb-2">
+              {featured ? "Featured" : "Side project"}
+            </p>
           )}
           <h3 className={`font-bold text-main-text mb-3 ${featured ? "text-2xl md:text-3xl" : "text-xl"}`}>{title}</h3>
           <p className={`text-gray-text mb-4 ${featured ? "text-base" : "text-sm line-clamp-3 flex-grow"}`}>

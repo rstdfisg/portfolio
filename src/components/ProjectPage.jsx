@@ -75,6 +75,9 @@ function ProjectPage({ link, markdown, slots }) {
 
         {project && (
           <header className="mt-4 mb-2 flex flex-col gap-4">
+            {project.sideProject && (
+              <p className="font-mono text-xs uppercase tracking-widest text-accent-text -mb-2">Side project</p>
+            )}
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-snug text-main-text">
               {project.title}
               <span className="text-accent">.</span>
@@ -105,7 +108,10 @@ function ProjectPage({ link, markdown, slots }) {
         <MarkdownReader content={project ? stripLeadingH1(markdown) : markdown} slots={slots} />
 
         {(prev || next) && (
-          <nav aria-label="More projects" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-16 pt-8 border-t border-line">
+          <nav
+            aria-label="More projects"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-16 pt-8 border-t border-line"
+          >
             <NeighborLink project={prev} direction="prev" />
             <NeighborLink project={next} direction="next" />
           </nav>
