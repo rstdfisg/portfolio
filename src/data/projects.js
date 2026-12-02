@@ -13,8 +13,9 @@ export const projects = [
       "A GPU-accelerated numerical simulation solver for studying quantized vortex dynamics in rotating ultracold quantum gases.",
     image: project1img,
     link: "/projects/project1",
-    tags: ["Python", "CuPy", "GPU", "Spectral methods"],
+    tags: ["Python", "CuPy", "MLX", "GPU", "Spectral methods"],
     github: "https://github.com/rstdfisg/bec-vortex-lattice",
+    demo: true,
   },
   {
     title: "Soft-Body Physics Simulation",
