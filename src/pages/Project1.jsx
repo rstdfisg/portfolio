@@ -1,37 +1,35 @@
 import ProjectPage from "../components/ProjectPage";
-import DemoSlot from "../components/DemoSlot";
+import BecTimeline from "../components/BecTimeline";
 import DataTable from "../components/DataTable";
 import markdownContent from "../content/project1-content.md?raw";
-import poster from "../assets/steady_vortex.webp";
 
+// Numbers below come from github.com/rstdfisg/bec-vortex-lattice:
+//   python -m bec_vortex_lattice bench --backends numpy,mlx --sizes 256,512,1024
+//   python -m bec_vortex_lattice simulate --backend mlx --omega <w> --t-end 250
 const slots = {
-  animation: (
-    <DemoSlot
-      poster={poster}
-      label="Vortex lattice formation"
-      note="An animation of the full run is on the way: rotation starts, vortices nucleate at the edge, then settle into a triangular lattice."
-      href="https://github.com/rstdfisg/simpleBECModel"
+  animation: <BecTimeline />,
+
+  runs: (
+    <DataTable
+      columns={["Rotation Ω", "First vortices enter", "Vortices at t = 250"]}
+      rows={[
+        ["0.6", "t ≈ 70", "25"],
+        ["0.7", "t ≈ 40", "38"],
+        ["0.8", "t ≈ 30", "66"],
+      ]}
+      caption="Same ground state, grid, and damping for all three runs; only the rotation speed changes."
     />
   ),
-  // Measured time per step. Replace each null with the measured value (e.g. "12.4"),
-  // and fill in the GPU model in the caption.
+
   benchmark: (
     <DataTable
-      columns={["Grid size", "CPU (ms per step)", "GPU (ms per step)", "Speedup"]}
+      columns={["Grid size", "CPU, NumPy (ms per step)", "GPU, MLX (ms per step)", "Speedup"]}
       rows={[
-        ["256 × 256", null, null, null],
-        ["512 × 512", null, null, null],
-        ["1024 × 1024", null, null, null],
+        ["256 × 256", "1.91", "0.110", "17×"],
+        ["512 × 512", "8.39", "0.204", "41×"],
+        ["1024 × 1024", "39.4", "0.724", "54×"],
       ]}
-      caption="To be added: measured time per step on the CPU and on the GPU. GPU model: to be added."
-    />
-  ),
-  // Reserved for an interactive time slider over simulation snapshots.
-  timeline: (
-    <DemoSlot
-      poster={poster}
-      label="Scrub through the simulation"
-      note="An interactive timeline is planned here: drag a slider to watch vortices appear at the edge and settle into a lattice, with density and phase side by side."
+      caption="Apple M3 Max, single precision, time per step of the full split-step update, averaged after warm-up."
     />
   ),
 };

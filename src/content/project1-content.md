@@ -1,10 +1,10 @@
 # Vortex Formation in Rotating Bose-Einstein Condensates
 
+Spin a cloud of atoms cooled to a fraction of a degree above absolute zero, and it does not swirl like water in a bucket. Instead it grows tiny, identical whirlpools, called **quantized vortices**, that drift inward and lock into a near-perfect triangular lattice. This project is a GPU-accelerated solver that simulates that whole process, from the first vortex to the final lattice. Press play, or switch the rotation speed:
+
 ```slot
 animation
 ```
-
-Spin a cloud of atoms cooled to a fraction of a degree above absolute zero, and it does not swirl like water in a bucket. Instead it grows tiny, identical whirlpools, called **quantized vortices**, that drift inward and lock into a near-perfect triangular lattice. This project is a GPU-accelerated solver that simulates that whole process, from the first vortex to the final lattice.
 
 ## What is a Bose-Einstein condensate?
 
@@ -87,35 +87,49 @@ $$
 
 The key choice is to put the damping **inside the complex factor** $1/(i-\gamma)$ of every step (kinetic, rotation, trap, and interaction), instead of applying it as a separate correction afterwards. That way all parts of the energy decay at the same physical rate, and the scheme stays stable even for small $\gamma$ over long runs.
 
-### Running on the GPU
+### One solver, any hardware
 
-The GPU version uses **CuPy**, which runs NumPy-style array code on NVIDIA GPUs. All the heavy work (four FFTs per time step and element-wise updates of the wave function) stays on the GPU, so large grids and long runs become practical.
+The solver is written once against a small backend layer, so the same code runs on the CPU with **NumPy**, on NVIDIA GPUs with **CuPy**, and on Apple silicon GPUs with **MLX**. All the heavy work (eight one-dimensional FFTs per time step and element-wise updates of the wave function) stays on the device, so a full run of 250,000 steps on a 512 × 512 grid takes about a minute on a laptop GPU.
 
 ## Results
 
+Every run starts from the same ground state in a still trap. At $t = 0$ the slightly elongated trap starts to rotate, and the simulation above shows what happens next:
+
+1. **Stirring.** The cloud stretches into an ellipse and its surface starts to ripple.
+2. **Nucleation.** The ripples break up and vortices slip in from the edge, first as a disordered ring.
+3. **Ordering.** The damping removes energy, the vortices drift inward, and they lock into a triangular lattice that then simply rotates with the trap.
+
+The rotation speed sets both how soon this happens and how many vortices the lattice ends up with:
+
 ```slot
-timeline
+runs
 ```
 
-> **To be added:** snapshots of the density and the phase at several moments, from the first vortices at the edge of the cloud to the final lattice. In the phase plots each vortex shows up as a point where all the colours of the colour wheel meet.
+Faster rotation means more vortices, as expected: in a rotating superfluid the number of vortices grows with the rotation speed, while each one still carries exactly one quantum of circulation. The cloud also spreads out as it spins faster, which is why the Ω = 0.8 condensate is visibly larger.
 
-> **To be added:** the number of vortices over time (nucleation, growth, and a steady lattice) and the energy over time, which should fall steadily as the damping removes energy.
+Vortices are counted automatically from the phase: around each small square of the grid the phase changes are added up, and a full $2\pi$ turn inside the cloud marks one vortex.
 
 ### Performance
+
+The same simulation timed on the CPU and on the GPU of one laptop:
 
 ```slot
 benchmark
 ```
 
+The speedup grows with the grid, because larger FFTs keep the GPU busier. At 1024 × 1024, a run that would take almost three hours on the CPU finishes in about three minutes on the GPU.
+
 ## Code
 
-The source is on [GitHub](https://github.com/rstdfisg/simpleBECModel):
+The source is on [GitHub](https://github.com/rstdfisg/bec-vortex-lattice). Everything on this page comes from its command-line tool:
 
-- **SteadyStateModel.py** — ground state solver via gradient descent
-- **TimeEvolutionModel.py** — CPU dynamics solver
-- **TimeEvolutionModel_gpu.py** — GPU-accelerated dynamics solver
-- **main.py** — simulation interface
-- **util.py** — visualization utilities
+```bash
+python -m bec_vortex_lattice simulate --backend auto --omega 0.7 --t-end 250 --out runs/omega_0.7.npz
+python -m bec_vortex_lattice render runs/omega_0.7.npz --out frames/omega_0.7
+python -m bec_vortex_lattice bench --backends numpy,mlx --sizes 256,512,1024
+```
+
+`--backend auto` picks CuPy on an NVIDIA GPU, MLX on Apple silicon, and NumPy otherwise.
 
 ## References
 
@@ -133,12 +147,15 @@ The source is on [GitHub](https://github.com/rstdfisg/simpleBECModel):
 
 5. S. Choi, S. A. Morgan, and K. Burnett, "Phenomenological damping in trapped atomic Bose-Einstein condensates," *Phys. Rev. A* **57**, 4057 (1998). [doi:10.1103/PhysRevA.57.4057](https://doi.org/10.1103/PhysRevA.57.4057)
 6. M. Tsubota, K. Kasamatsu, and M. Ueda, "Vortex lattice formation in a rotating Bose-Einstein condensate," *Phys. Rev. A* **65**, 023603 (2002). [doi:10.1103/PhysRevA.65.023603](https://doi.org/10.1103/PhysRevA.65.023603)
+7. K. Kasamatsu, M. Tsubota, and M. Ueda, "Nonlinear dynamics of vortex lattice formation in a rotating Bose-Einstein condensate," *Phys. Rev. A* **67**, 033610 (2003). [doi:10.1103/PhysRevA.67.033610](https://doi.org/10.1103/PhysRevA.67.033610)
 
 **Numerical methods**
 
-7. W. Bao, D. Jaksch, and P. A. Markowich, "Numerical solution of the Gross–Pitaevskii equation for Bose–Einstein condensation," *J. Comput. Phys.* **187**, 318 (2003). [doi:10.1016/S0021-9991(03)00102-5](https://doi.org/10.1016/S0021-9991(03)00102-5)
-8. W. Bao and H. Wang, "An efficient and spectrally accurate numerical method for computing dynamics of rotating Bose–Einstein condensates," *J. Comput. Phys.* **217**, 612 (2006). [doi:10.1016/j.jcp.2006.01.020](https://doi.org/10.1016/j.jcp.2006.01.020)
+8. W. Bao, D. Jaksch, and P. A. Markowich, "Numerical solution of the Gross–Pitaevskii equation for Bose–Einstein condensation," *J. Comput. Phys.* **187**, 318 (2003). [doi:10.1016/S0021-9991(03)00102-5](https://doi.org/10.1016/S0021-9991(03)00102-5)
+9. W. Bao and W. Tang, "Ground-state solution of Bose–Einstein condensate by directly minimizing the energy functional," *J. Comput. Phys.* **187**, 230 (2003). [doi:10.1016/S0021-9991(03)00097-4](https://doi.org/10.1016/S0021-9991(03)00097-4)
+10. W. Bao and H. Wang, "An efficient and spectrally accurate numerical method for computing dynamics of rotating Bose–Einstein condensates," *J. Comput. Phys.* **217**, 612 (2006). [doi:10.1016/j.jcp.2006.01.020](https://doi.org/10.1016/j.jcp.2006.01.020)
 
-**Review**
+**Reviews**
 
-9. A. L. Fetter, "Rotating trapped Bose-Einstein condensates," *Rev. Mod. Phys.* **81**, 647 (2009). [doi:10.1103/RevModPhys.81.647](https://doi.org/10.1103/RevModPhys.81.647)
+11. M. Tsubota, "Quantized vortices in superfluid helium and Bose-Einstein condensates," *J. Phys.: Conf. Ser.* **31**, 88 (2006). [doi:10.1088/1742-6596/31/1/014](https://doi.org/10.1088/1742-6596/31/1/014)
+12. A. L. Fetter, "Rotating trapped Bose-Einstein condensates," *Rev. Mod. Phys.* **81**, 647 (2009). [doi:10.1103/RevModPhys.81.647](https://doi.org/10.1103/RevModPhys.81.647)

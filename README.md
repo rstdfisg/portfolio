@@ -15,7 +15,7 @@ Personal portfolio of Yu MengZhe, an AI/ML engineer with a physics background.
 
 | Project | Stack | Source |
 |---|---|---|
-| Vortex Formation in Rotating Bose-Einstein Condensates | Python, CuPy, spectral methods | [simpleBECModel](https://github.com/rstdfisg/simpleBECModel) |
+| Vortex Formation in Rotating Bose-Einstein Condensates | Python, CuPy, spectral methods | [simpleBECModel](https://github.com/rstdfisg/bec-vortex-lattice) |
 | Soft-Body Physics Simulation | C++, SFML, Verlet integration | [soft-body](https://github.com/rstdfisg/soft-body) |
 
 ## Tech stack

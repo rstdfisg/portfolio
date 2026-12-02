@@ -14,7 +14,7 @@ export const projects = [
     image: project1img,
     link: "/projects/project1",
     tags: ["Python", "CuPy", "GPU", "Spectral methods"],
-    github: "https://github.com/rstdfisg/simpleBECModel",
+    github: "https://github.com/rstdfisg/bec-vortex-lattice",
   },
   {
     title: "Soft-Body Physics Simulation",
