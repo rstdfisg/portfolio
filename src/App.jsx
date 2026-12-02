@@ -4,6 +4,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Content from "./components/Content.jsx";
 const Project1 = lazy(() => import("./pages/Project1.jsx"));
 const Project2 = lazy(() => import("./pages/Project2.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 import { FaArrowUp } from "react-icons/fa6";
 import judyPhoto from "./assets/judy.webp";
@@ -102,7 +103,7 @@ function App() {
             <Route path="/" element={<Content />} />
             <Route path="/projects/project1" element={<Project1 />} />
             <Route path="/projects/project2" element={<Project2 />} />
-            <Route path="*" element={<Content />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
 
