@@ -4,165 +4,141 @@
 animation
 ```
 
-A GPU-accelerated numerical simulation solver for studying quantized vortex dynamics in rotating ultracold quantum gases.
+Spin a cloud of atoms cooled to a fraction of a degree above absolute zero, and it does not swirl like water in a bucket. Instead it grows tiny, identical whirlpools, called **quantized vortices**, that drift inward and lock into a near-perfect triangular lattice. This project is a GPU-accelerated solver that simulates that whole process, from the first vortex to the final lattice.
 
-## About
+## What is a Bose-Einstein condensate?
 
-When a **Bose-Einstein condensate** is confined in a rotating trap and cooled near absolute zero, it develops remarkable quantum structures called **quantized vortices**. These microscopic whirlpools arrange themselves into beautiful triangular lattice patterns, similar to those found in neutron stars and superconductors.
+Atoms behave like waves, and the colder they get, the longer that wave becomes. Cool a dilute gas of certain atoms to a few hundred **billionths** of a degree above absolute zero, and the waves of neighbouring atoms start to overlap. At that point almost every atom falls into the same lowest-energy quantum state, and the whole cloud acts as **one giant matter wave**. That state of matter is a **Bose-Einstein condensate** (BEC).
 
-This project provides a sophisticated simulation tool for studying vortex formation by solving the **Gross-Pitaevskii equation (GPE)** with realistic energy dissipation. The simulation is particularly challenging because:
+It was predicted by Bose and Einstein in the 1920s but only created in 1995, by groups in Colorado and at MIT. The achievement won the 2001 Nobel Prize in Physics.
 
-- **Nonlinear Schrödinger Equation** (NLSE)
-- **Energy loss** must be carefully modeled through phenomenological damping
-- **Numerical errors** can grow rapidly without proper treatment
-- The rotating reference frame introduces **complex coordinate coupling**
-- Long-time evolution requires **precise energy conservation**
+A BEC is also a **superfluid**: it flows with no viscosity at all, so once it moves, nothing inside it slows it down.
 
-## Mathematical Foundation
+## Why does rotation create vortices?
 
-### The Dissipative Gross-Pitaevskii Equation
+Rotate a bucket of water and, after a moment, the whole bucket of water turns with it like a solid body. A superfluid cannot do that. Because the condensate is a single wave, its flow is tied to the **phase** of that wave, and going once around any loop the phase can only change by a whole number of full turns ($2\pi$, $4\pi$, ...). Rotation is therefore **quantized**: the fluid can only carry angular momentum in fixed packets.
 
-The dynamics is governed by the dissipative GPE in a rotating frame:
+The way it does this is by forming vortices:
+
+- Each vortex is a thin line where the density drops to **zero**, with the phase of the wave winding once around it.
+- Every vortex carries exactly the same amount of circulation, $h/m$, where $h$ is Planck's constant and $m$ the atom's mass.
+- Spin faster and you get **more** vortices, not bigger ones: their number grows in proportion to the rotation speed.
+- Vortices repel each other, so they settle into a **triangular lattice**, the same pattern as the magnetic flux vortices in type-II superconductors, where it is called an Abrikosov lattice.
+
+The same physics shows up far from the lab, in superfluid helium and, it is thought, inside neutron stars, where vortices in the stars' superfluid interior are linked to sudden jumps in their spin.
+
+## Why simulate it?
+
+Seeing this in an experiment was a major achievement. The first condensates needed ultra-high vacuum, several stages of laser cooling and evaporative cooling, and years of work to build and tune the apparatus. Vortices in a stirred condensate were first observed in 2000, and large vortex lattices in 2001.
+
+Even then, watching vortices **form** is hard. The cloud is tiny, so to take a picture it is released and allowed to expand, then imaged with a laser, which destroys it. Every image is a separate run of the experiment, and the phase of the wave, the clearest signature of a vortex, is not directly visible at all.
+
+A simulation has none of those limits. It can follow a single condensate continuously, show the density and the phase at every moment, and answer questions that are hard to ask in the lab:
+
+- Where do the first vortices appear, and how do they get into the cloud?
+- How long does it take for a disordered tangle to settle into a lattice?
+- How does energy loss to the surroundings shape that process?
+
+## The model
+
+A condensate is described by a single complex wave function $\psi(\mathbf{r}, t)$: its magnitude squared $|\psi|^2$ is the density of atoms, and its phase sets how the fluid flows. Its evolution follows the **Gross-Pitaevskii equation** (GPE), written here in the frame that rotates with the trap and with a damping term added:
 
 $$
 (i - \gamma)\frac{\partial \psi}{\partial t} = \left[-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + g|\psi|^2 - \Omega L_z\right]\psi
 $$
 
-Where:
-- $\psi(\mathbf{r}, t)$ is the macroscopic wave function
-- $V(\mathbf{r}) = \frac{1}{2}(\omega_x^2 x^2 + \omega_y^2 y^2)$ is the anisotropic trap
-- $g$ is the interaction strength
-- $\gamma$ is the **dissipation parameter** controlling energy loss
-- $\Omega$ is the rotation frequency
+Each term has a plain meaning:
 
-The complex prefactor $(i - \gamma)$ introduces controlled energy damping, allowing the system to relax toward equilibrium.
+- $-\frac{1}{2}\nabla^2$ is the **kinetic energy**: the wave's tendency to spread out.
+- $V(\mathbf{r}) = \frac{1}{2}(\omega_x^2 x^2 + \omega_y^2 y^2)$ is the **trap**, a slightly elongated bowl made of magnetic or laser fields that holds the atoms. The small asymmetry is what lets the rotating trap stir the cloud.
+- $g|\psi|^2$ is the **interaction** between atoms: they repel each other, more strongly where the cloud is denser.
+- $-\Omega L_z$ comes from working in the **rotating frame**, with $\Omega$ the rotation speed and $L_z$ the angular momentum.
+- $\gamma$ is a small **damping** factor. A real condensate sits in a thin cloud of uncondensed, thermal atoms that slowly drains energy out of it; $\gamma$ models that loss, which is what lets the vortices settle into the lowest-energy lattice instead of moving around forever.
 
-## Numerical Methods
+## How the solver works
 
-### Time-Split Fourier Spectral Method
+### Split-step Fourier method
 
-We employ a **second-order accurate** split-step scheme that separates kinetic and potential evolution:
+The kinetic energy is simple in momentum space, while the trap and interaction are simple in position space. The **split-step Fourier** method uses that: each time step alternates between the two, using fast Fourier transforms (FFTs) to switch between them. In symmetric (Strang) form it is accurate to second order in the time step:
 
 $$
-\psi(t+\Delta t) \approx e^{\hat{K}\Delta t/(2(i-\gamma))} e^{\hat{V}\Delta t/(i-\gamma)} e^{\hat{K}\Delta t/(2(i-\gamma))} \psi(t)
+\psi(t+\Delta t) \approx e^{\hat{K}\Delta t/(2(i-\gamma))}\, e^{\hat{V}\Delta t/(i-\gamma)}\, e^{\hat{K}\Delta t/(2(i-\gamma))}\, \psi(t)
 $$
 
-This symmetric **Strang splitting** maintains excellent stability and energy conservation even over thousands of timesteps.
+Because derivatives are computed in Fourier space, the method is very accurate for smooth waves, and FFTs are exactly the kind of work GPUs do well.
 
-## Handling Energy Dissipation
+### Rotation, split by direction
 
-### The Critical Challenge
-
-The dissipation parameter $\gamma$ creates a **complex prefactor** that must be handled carefully. Poor implementation leads to:
-
-1. Numerical instability and error amplification
-2. Non-physical normalization decay rates
-3. Incorrect energy loss dynamics
-
-### Our Solution
-
-We include $\gamma$ **inside the complex denominator** of all propagators:
+The rotation term mixes position and momentum ($L_z = x p_y - y p_x$), so it cannot be handled in one Fourier step. The solver splits it by direction: one step treats the $x$ part, where $y$ is just a number and the term is diagonal in $k_x$, and another treats the $y$ part:
 
 $$
 \hat{U}_x = \exp\left[\frac{\Delta t}{4(i-\gamma)}\left(k_x^2 + 2\Omega y k_x\right)\right]
-$$
-
-$$
+\qquad
 \hat{U}_y = \exp\left[\frac{\Delta t}{4(i-\gamma)}\left(k_y^2 - 2\Omega x k_y\right)\right]
 $$
 
-This ensures the dissipation affects kinetic and potential evolution **consistently**, maintaining physical energy loss rates while preserving numerical stability.
-
-The nonlinear term is treated similarly:
+The trap and interaction step is applied in position space:
 
 $$
 \hat{V} = \exp\left[\frac{\Delta t}{i-\gamma}\left(V(\mathbf{r}) + g|\psi|^2\right)\right]
 $$
 
-## GPU Implementation
+### Handling the damping consistently
 
-### CuPy Acceleration
+The key choice is to put the damping **inside the complex factor** $1/(i-\gamma)$ of every step (kinetic, rotation, trap, and interaction), instead of applying it as a separate correction afterwards. That way all parts of the energy decay at the same physical rate, and the scheme stays stable even for small $\gamma$ over long runs.
 
-Large-scale simulations require significant computational power. Our **GPU-accelerated version** uses CuPy for:
+### Running on the GPU
 
-- Fast Fourier Transforms (performed 4 times per timestep)
-- Element-wise array operations on the wave function
-- Parallel computation achieving **10-100× speedup**
-
-### Core Update Loop
-
-```python
-import cupy as cp
-
-class DissipationModel_GPU:
-
-    def _init_approximation_wavefunction(self) -> None:
-        """
-        Initial approximation wavefunction for stable initial state.
-        """
-
-    def load_psi(self, psi):
-        """
-        Load any state of wavefunction
-        """
-
-    def create_H_operator(self):
-        """
-        Hamiltonian operator for different direction
-        """
-
-    def update(self, t_start, t_end, dt=1e-3):
-        """
-        Main core update loop
-        """
-```
-
-The key insight is treating the dissipation **inside the complex denominator** `1/(1j-r)` rather than as a separate factor. This ensures:
-
-- Consistent energy loss across all terms
-- Numerical stability for small $\gamma$
-- Physically meaningful dissipation rates
-
-### Package
-
-```python
-# Numerical computation
-numpy>=1.20.0
-scipy>=1.7.0
-
-# GPU acceleration (10-100× speedup)
-cupy-cuda11x>=10.0.0
-
-# Visualization
-matplotlib>=3.4.0
-```
-
-## Files
-
-- **SteadyStateModel.py** — Ground state solver via gradient descent
-- **TimeEvolutionModel.py** — CPU-based dynamics solver
-- **TimeEvolutionModel_gpu.py** — GPU-accelerated version ⚡
-- **main.py** — Simulation interface
-- **util.py** — Visualization utilities
-
-## Physical Significance
-
-This solver:
-
-1. Resolves vortex cores at **high spatial resolution**
-2. Handles energy dissipation with **controlled numerical error**
-3. Maintains **long-term stability** over 10,000+ timesteps
-4. Scales efficiently to **GPU hardware** for large grids
+The GPU version uses **CuPy**, which runs NumPy-style array code on NVIDIA GPUs. All the heavy work (four FFTs per time step and element-wise updates of the wave function) stays on the GPU, so large grids and long runs become practical.
 
 ## Results
 
-The simulation captures the complete dynamics from initialization to equilibrium:
+```slot
+timeline
+```
 
-1. **Initial perturbation** — rotating trap imparts angular momentum
-2. **Vortex nucleation** — quantized vortices appear at trap boundaries
-3. **Lattice formation** — vortices migrate inward and self-organize
-4. **Equilibrium state** — triangular Abrikosov lattice minimizes energy
+> **To be added:** snapshots of the density and the phase at several moments, from the first vortices at the edge of the cloud to the final lattice. In the phase plots each vortex shows up as a point where all the colours of the colour wheel meet.
 
----
+> **To be added:** the number of vortices over time (nucleation, growth, and a steady lattice) and the energy over time, which should fall steadily as the damping removes energy.
 
-For implementation details and source code, visit the [GitHub repository](https://github.com/rstdfisg/simpleBECModel).
+### Performance
+
+```slot
+benchmark
+```
+
+## Code
+
+The source is on [GitHub](https://github.com/rstdfisg/simpleBECModel):
+
+- **SteadyStateModel.py** — ground state solver via gradient descent
+- **TimeEvolutionModel.py** — CPU dynamics solver
+- **TimeEvolutionModel_gpu.py** — GPU-accelerated dynamics solver
+- **main.py** — simulation interface
+- **util.py** — visualization utilities
+
+## References
+
+**The first condensates**
+
+1. M. H. Anderson, J. R. Ensher, M. R. Matthews, C. E. Wieman, and E. A. Cornell, "Observation of Bose-Einstein Condensation in a Dilute Atomic Vapor," *Science* **269**, 198 (1995). [doi:10.1126/science.269.5221.198](https://doi.org/10.1126/science.269.5221.198)
+2. K. B. Davis, M.-O. Mewes, M. R. Andrews, N. J. van Druten, D. S. Durfee, D. M. Kurn, and W. Ketterle, "Bose-Einstein Condensation in a Gas of Sodium Atoms," *Phys. Rev. Lett.* **75**, 3969 (1995). [doi:10.1103/PhysRevLett.75.3969](https://doi.org/10.1103/PhysRevLett.75.3969)
+
+**Vortices and vortex lattices in experiments**
+
+3. K. W. Madison, F. Chevy, W. Wohlleben, and J. Dalibard, "Vortex Formation in a Stirred Bose-Einstein Condensate," *Phys. Rev. Lett.* **84**, 806 (2000). [doi:10.1103/PhysRevLett.84.806](https://doi.org/10.1103/PhysRevLett.84.806)
+4. J. R. Abo-Shaeer, C. Raman, J. M. Vogels, and W. Ketterle, "Observation of Vortex Lattices in Bose-Einstein Condensates," *Science* **292**, 476 (2001). [doi:10.1126/science.1060182](https://doi.org/10.1126/science.1060182)
+
+**Damping and vortex lattice formation in the GPE**
+
+5. S. Choi, S. A. Morgan, and K. Burnett, "Phenomenological damping in trapped atomic Bose-Einstein condensates," *Phys. Rev. A* **57**, 4057 (1998). [doi:10.1103/PhysRevA.57.4057](https://doi.org/10.1103/PhysRevA.57.4057)
+6. M. Tsubota, K. Kasamatsu, and M. Ueda, "Vortex lattice formation in a rotating Bose-Einstein condensate," *Phys. Rev. A* **65**, 023603 (2002). [doi:10.1103/PhysRevA.65.023603](https://doi.org/10.1103/PhysRevA.65.023603)
+
+**Numerical methods**
+
+7. W. Bao, D. Jaksch, and P. A. Markowich, "Numerical solution of the Gross–Pitaevskii equation for Bose–Einstein condensation," *J. Comput. Phys.* **187**, 318 (2003). [doi:10.1016/S0021-9991(03)00102-5](https://doi.org/10.1016/S0021-9991(03)00102-5)
+8. W. Bao and H. Wang, "An efficient and spectrally accurate numerical method for computing dynamics of rotating Bose–Einstein condensates," *J. Comput. Phys.* **217**, 612 (2006). [doi:10.1016/j.jcp.2006.01.020](https://doi.org/10.1016/j.jcp.2006.01.020)
+
+**Review**
+
+9. A. L. Fetter, "Rotating trapped Bose-Einstein condensates," *Rev. Mod. Phys.* **81**, 647 (2009). [doi:10.1103/RevModPhys.81.647](https://doi.org/10.1103/RevModPhys.81.647)
