@@ -52,7 +52,7 @@ function Hero() {
 
           <div className="flex flex-col gap-1">
             <h1
-              className={`w-fit font-mono font-bold text-4xl sm:text-5xl
+              className={`w-fit font-mono font-bold text-4xl sm:text-5xl leading-[1.2] pb-1
                 text-transparent bg-clip-text bg-linear-to-r from-cyan-600 via-blue-600 to-indigo-700
                 dark:from-cyan-300 dark:via-blue-400 dark:to-indigo-400`}
             >
