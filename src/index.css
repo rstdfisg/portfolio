@@ -130,14 +130,6 @@ html {
   }
 }
 
-#site-header {
-  transition: all 0.4s linear;
-}
-
 #sidebar {
   transition: all 0.3s ease-in-out;
-}
-
-#back-to-top-button {
-  transition: all 0.4s ease-in-out;
 }

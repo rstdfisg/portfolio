@@ -63,7 +63,7 @@ function ProjectPage({ link, markdown, slots }) {
   return (
     <div className="bg-transparent flex flex-col items-center w-full max-w-7xl mx-auto">
       <div className="h-20 sm:h-32 w-fit invisible"> </div>
-      <Header subPage={true} />
+      <Header subPage={true} title={project?.short} />
 
       <article className="w-full max-w-3xl px-4 sm:px-6">
         <Link

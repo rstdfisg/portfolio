@@ -1,4 +1,4 @@
-import { useEffect, useRef, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Content from "./components/Content.jsx";
@@ -9,10 +9,21 @@ const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 import { FaArrowUp } from "react-icons/fa6";
 import judyPhoto from "./assets/judy.webp";
 
+// Show the back-to-top button once the page is scrolled past the first screen.
+function useShowBackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const update = () => setShow(window.scrollY >= 600);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return show;
+}
+
 function App() {
   const location = useLocation();
-  const prevScrollPosRef = useRef(0);
-  const timeoutIDRef = useRef(null);
+  const showTop = useShowBackToTop();
 
   const goTop = () => {
     window.scrollTo({
@@ -34,59 +45,7 @@ function App() {
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    prevScrollPosRef.current = window.scrollY;
-
-    // Clear any pending timeout
-    if (timeoutIDRef.current !== null) {
-      clearTimeout(timeoutIDRef.current);
-      timeoutIDRef.current = null;
-    }
-
-    const header = document.getElementById("site-header");
-    if (header) {
-      header.style.top = "0";
-    }
-    const backToTopBtn = document.getElementById("back-to-top-button");
-    if (backToTopBtn) {
-      backToTopBtn.style.bottom = "-70px";
-    }
   }, [location.pathname]);
-
-  // sticky header
-  useEffect(() => {
-    window.onscroll = function () {
-      let currentScrollPos = window.pageYOffset;
-      if (currentScrollPos > 600) {
-        if (prevScrollPosRef.current > currentScrollPos) {
-          // Scrolling up - show header
-          if (timeoutIDRef.current !== null) {
-            clearTimeout(timeoutIDRef.current);
-            timeoutIDRef.current = null;
-          }
-          document.getElementById("site-header").style.top = "0";
-        } else {
-          // Scrolling down - hide header
-          if (timeoutIDRef.current === null) {
-            timeoutIDRef.current = setTimeout(() => {
-              document.getElementById("site-header").style.top = "-70px";
-              timeoutIDRef.current = null;
-            }, 700);
-          }
-        }
-      }
-      prevScrollPosRef.current = currentScrollPos;
-
-      // hide or show back to top button
-      if (currentScrollPos >= 600) {
-        document.getElementById("back-to-top-button").style.bottom = "20px";
-      } else {
-        document.getElementById("back-to-top-button").style.bottom = "-70px";
-      }
-    };
-    return () => {
-      window.onscroll = () => {};
-    };
-  });
 
   return (
     <>
@@ -125,26 +84,17 @@ function App() {
           </div>
 
           {/* back top top button */}
-          <div id="back-to-top-button" className="fixed right-5 z-50">
+          <div
+            id="back-to-top-button"
+            className={`fixed right-5 z-50 transition-[bottom,opacity] duration-300 ease-out
+              ${showTop ? "bottom-5 opacity-100" : "-bottom-20 opacity-0 pointer-events-none"}`}
+          >
             <button
-              className={`
-                rounded-full
-                p-3
-                bg-surface/80
-                border border-line
-                backdrop-blur-sm
-                shadow-md
-                inset-0 transition-colors
-                text-primary-text
-                hover:text-secondary-text 
-                active:text-blue-300
-                dark:hover:text-blue-300/30 
-                dark:active:hover:text-blue-300/20`}
-              style={{
-                cursor: "pointer",
-              }}
+              className="rounded-full p-3 bg-surface/80 border border-line backdrop-blur-sm shadow-md cursor-pointer
+                text-primary-text hover:text-accent-text hover:border-accent active:scale-95 transition-all duration-200"
               onClick={goTop}
               aria-label="Back to top"
+              tabIndex={showTop ? 0 : -1}
             >
               <FaArrowUp size={25} />
             </button>

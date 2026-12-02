@@ -6,9 +6,11 @@ import project2img from "../assets/softbody-cover.webp";
 // Order matters: the first project is the featured card on the home page.
 // Set `demo: true` once a project page has a live interactive demo.
 // Set `sideProject: true` for small, curiosity-driven experiments.
+// `short` is the name shown in the header on the project's own page.
 export const projects = [
   {
     title: "Vortex Formation in Rotating Bose-Einstein Condensates",
+    short: "BEC vortex lattice",
     description:
       "A GPU-accelerated numerical simulation solver for studying quantized vortex dynamics in rotating ultracold quantum gases.",
     image: project1img,
@@ -19,6 +21,7 @@ export const projects = [
   },
   {
     title: "Soft-Body Physics Simulation",
+    short: "Soft-body cloth",
     description:
       "A weekend experiment in how games make cloth move: points, sticks, and Verlet integration. Written in C++ with SFML, with a playable version right on the page.",
     image: project2img,
