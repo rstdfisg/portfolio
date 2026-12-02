@@ -1,5 +1,5 @@
-import project1img from "../assets/steady_vortex.webp";
-import project2img from "../assets/project2.webp";
+import project1img from "../assets/bec-cover.webp";
+import project2img from "../assets/softbody-cover.webp";
 
 // Single source for project metadata: the home page cards and the
 // project pages (title, tags, GitHub link, previous/next) all read from here.
