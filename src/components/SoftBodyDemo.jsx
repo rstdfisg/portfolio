@@ -226,7 +226,7 @@ function ModeButton({ active, onClick, children, label }) {
       onClick={onClick}
       aria-pressed={active}
       aria-label={label}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors
+      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 sm:px-3 sm:py-1.5 text-sm font-semibold transition-colors
         ${active ? "bg-main-text text-primary-background" : "text-main-text hover:bg-accent-soft"}`}
     >
       {children}
@@ -247,13 +247,26 @@ function SoftBodyDemo() {
   const [mode, setMode] = useState("push");
   const [running, setRunning] = useState(!reducedMotion);
 
+  // On touch screens the cloth only takes over touches after a tap on it, so a
+  // swipe across it still scrolls the page. "Done", a tap elsewhere, or scrolling
+  // it out of view hands touches back to the page.
+  const [engaged, setEngaged] = useState(false);
+  const tapRef = useRef(null);
+  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
   useEffect(() => {
     pointerRef.current.mode = mode;
   }, [mode]);
 
+  // Once it has run, the overlay offers to resume rather than start.
+  const [hasRun, setHasRun] = useState(!reducedMotion);
   useEffect(() => {
     runningRef.current = running;
   }, [running]);
+  const play = () => {
+    setRunning(true);
+    setHasRun(true);
+  };
 
   const reset = () => {
     const { w, h } = sizeRef.current;
@@ -295,9 +308,17 @@ function SoftBodyDemo() {
     ro.observe(wrap);
     resize();
 
-    // Pause while scrolled out of view.
+    // Scrolling away pauses the simulation for good: it stays paused when it comes
+    // back into view, until the reader presses Play. Only a demo that has been on
+    // screen gets paused, so one below the fold at page load still starts by itself.
+    let seen = false;
     const io = new IntersectionObserver(([entry]) => {
       visibleRef.current = entry.isIntersecting;
+      if (entry.isIntersecting) seen = true;
+      else {
+        setEngaged(false);
+        if (seen) setRunning(false);
+      }
     });
     io.observe(canvas);
 
@@ -317,6 +338,15 @@ function SoftBodyDemo() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!engaged) return;
+    const onDown = (e) => {
+      if (!wrapRef.current?.contains(e.target)) setEngaged(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [engaged]);
+
   // Pointer input (mouse, pen, and touch).
   const updatePointer = (e) => {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -326,6 +356,10 @@ function SoftBodyDemo() {
     p.inside = true;
   };
   const onPointerDown = (e) => {
+    if (e.pointerType === "touch" && !engaged) {
+      tapRef.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      return;
+    }
     updatePointer(e);
     const p = pointerRef.current;
     p.down = true;
@@ -333,7 +367,13 @@ function SoftBodyDemo() {
     p.mode = e.button === 2 ? "cut" : mode;
     canvasRef.current.setPointerCapture?.(e.pointerId);
   };
-  const onPointerUp = () => {
+  const onPointerUp = (e) => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    if (e.pointerType === "touch" && !engaged) {
+      if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && e.timeStamp - tap.t < 500) setEngaged(true);
+      return;
+    }
     const p = pointerRef.current;
     p.down = false;
     p.mode = mode;
@@ -344,77 +384,106 @@ function SoftBodyDemo() {
     if (e.pointerType === "mouse") p.inside = false;
   };
   const onPointerCancel = () => {
+    tapRef.current = null;
     const p = pointerRef.current;
     p.down = false;
     p.inside = false;
   };
 
+  const iconButton =
+    "inline-flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-full transition-colors";
+
   return (
     <figure className="my-6 sm:my-8 -mx-4 sm:mx-0">
-      <div
-        ref={wrapRef}
-        className="relative w-full overflow-hidden sm:rounded-2xl border-y sm:border border-line bg-surface shadow-sm"
-      >
-        <canvas
-          ref={canvasRef}
-          className="block w-full touch-none cursor-crosshair select-none"
-          role="img"
-          aria-label="Interactive cloth simulation. Drag to push the cloth; switch to cut mode or right-click to tear it."
-          onPointerDown={onPointerDown}
-          onPointerMove={updatePointer}
-          onPointerUp={onPointerUp}
-          onPointerLeave={onPointerLeave}
-          onPointerCancel={onPointerCancel}
-          onContextMenu={(e) => e.preventDefault()}
-        />
-        {!running && (
-          <button
-            type="button"
-            onClick={() => setRunning(true)}
-            className="absolute inset-0 flex items-center justify-center bg-primary-background/40 text-main-text"
-            aria-label="Start the simulation"
+      <div className="sm:rounded-2xl border-y sm:border border-line bg-surface shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+        {/* Tool */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            className="flex items-center gap-1 rounded-full border border-line bg-primary-background p-1"
+            role="group"
+            aria-label="Tool"
           >
-            <span className="inline-flex items-center gap-2 rounded-full bg-surface border border-line px-4 py-2 font-semibold shadow-sm">
-              <LuPlay aria-hidden="true" /> Start simulation
-            </span>
-          </button>
-        )}
-      </div>
-
-      <figcaption className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-0 pt-3">
-        <div
-          className="flex items-center gap-1 rounded-full border border-line bg-surface p-1"
-          role="group"
-          aria-label="Tool"
-        >
-          <ModeButton active={mode === "push"} onClick={() => setMode("push")} label="Push tool">
-            <LuHand aria-hidden="true" /> Push
-          </ModeButton>
-          <ModeButton active={mode === "cut"} onClick={() => setMode("cut")} label="Cut tool">
-            <LuScissors aria-hidden="true" /> Cut
-          </ModeButton>
+            <ModeButton active={mode === "push"} onClick={() => setMode("push")} label="Push tool">
+              <LuHand aria-hidden="true" /> Push
+            </ModeButton>
+            <ModeButton active={mode === "cut"} onClick={() => setMode("cut")} label="Cut tool">
+              <LuScissors aria-hidden="true" /> Cut
+            </ModeButton>
+          </div>
+          <p className="font-mono text-sm text-gray-text">{running ? "Running" : "Paused"}</p>
         </div>
-        <p className="text-sm text-gray-text order-last w-full">
-          Drag across the cloth to {mode === "push" ? "push it" : "cut it"}. On a mouse, right-drag always cuts.
-        </p>
-        <div className="flex items-center gap-1">
+
+        {/* Cloth */}
+        <div
+          ref={wrapRef}
+          className={`relative w-full overflow-hidden rounded-xl bg-primary-background ring-1
+            ${engaged ? "ring-2 ring-accent" : "ring-line"}`}
+        >
+          <canvas
+            ref={canvasRef}
+            className={`block w-full cursor-crosshair select-none ${engaged ? "touch-none" : "touch-pan-y"}`}
+            role="img"
+            aria-label="Interactive cloth simulation. Drag to push the cloth; switch to cut mode or right-click to tear it."
+            onPointerDown={onPointerDown}
+            onPointerMove={(e) => (e.pointerType !== "touch" || engaged) && updatePointer(e)}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerLeave}
+            onPointerCancel={onPointerCancel}
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          {!running && (
+            <button
+              type="button"
+              onClick={play}
+              className="absolute inset-0 flex items-center justify-center bg-primary-background/40 text-main-text"
+              aria-label={hasRun ? "Resume the simulation" : "Start the simulation"}
+            >
+              <span className="inline-flex items-center gap-2 rounded-full bg-surface border border-line px-4 py-2 font-semibold shadow-sm">
+                <LuPlay aria-hidden="true" /> {hasRun ? "Resume" : "Start simulation"}
+              </span>
+            </button>
+          )}
+          {running && coarse && !engaged && (
+            <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-surface/90 border border-line px-3 py-1 text-xs font-semibold text-main-text shadow-sm">
+              Tap to interact
+            </span>
+          )}
+          {engaged && (
+            <button
+              type="button"
+              onClick={() => setEngaged(false)}
+              className="absolute top-2 right-2 rounded-full bg-surface/90 border border-line px-3 py-1.5 text-xs font-semibold text-main-text shadow-sm"
+            >
+              Done
+            </button>
+          )}
+        </div>
+
+        {/* Controls */}
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-main-text hover:bg-accent-soft transition-colors"
+            onClick={running ? () => setRunning(false) : play}
+            aria-label={running ? "Pause" : "Play"}
+            className={`${iconButton} bg-main-text text-primary-background hover:bg-accent hover:text-slate-900`}
           >
             {running ? <LuPause aria-hidden="true" /> : <LuPlay aria-hidden="true" />}
-            {running ? "Pause" : "Play"}
           </button>
+          <p className="grow text-sm text-gray-text">
+            {coarse
+              ? `Tap the cloth, then drag to ${mode === "push" ? "push it" : "cut it"}.`
+              : `Drag across the cloth to ${mode === "push" ? "push it" : "cut it"}. Right-drag always cuts.`}
+          </p>
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-main-text hover:bg-accent-soft transition-colors"
+            aria-label="Reset the cloth"
+            className={`${iconButton} text-main-text hover:bg-accent-soft`}
           >
-            <LuRotateCcw aria-hidden="true" /> Reset
+            <LuRotateCcw aria-hidden="true" />
           </button>
         </div>
-      </figcaption>
+      </div>
     </figure>
   );
 }

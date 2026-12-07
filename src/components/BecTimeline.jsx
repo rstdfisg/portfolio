@@ -121,27 +121,31 @@ function BecTimeline() {
   const frames = m?.frames ?? 0;
   usePreload(omega, frames);
 
-  // Pause when scrolled out of view.
+  // Scrolling away pauses playback; it stays paused until the reader presses Play.
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
       visibleRef.current = e.isIntersecting;
+      if (!e.isIntersecting) setPlaying(false);
     });
-    if (rootRef.current) io.observe(rootRef.current);
+    io.observe(rootRef.current);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
     if (!playing || !frames) return;
-    const id = setInterval(() => {
-      if (!visibleRef.current) return;
-      setFrame((f) => {
-        if (f + 1 >= frames) {
-          setPlaying(false);
-          return f;
-        }
-        return f + 1;
-      });
-    }, 1000 / (BASE_FPS * speed));
+    const id = setInterval(
+      () => {
+        if (!visibleRef.current) return;
+        setFrame((f) => {
+          if (f + 1 >= frames) {
+            setPlaying(false);
+            return f;
+          }
+          return f + 1;
+        });
+      },
+      1000 / (BASE_FPS * speed),
+    );
     return () => clearInterval(id);
   }, [playing, speed, frames]);
 
@@ -161,27 +165,25 @@ function BecTimeline() {
     return `${meta.N} × ${meta.N} grid, dt = ${meta.dt}, damping γ = ${meta.params.gamma}, simulated with ${meta.backend}.`;
   }, [meta]);
 
-  if (!Object.keys(manifests).length) {
-    return (
-      <figure className="my-6 -mx-4 sm:mx-0 aspect-video sm:rounded-2xl border-y sm:border border-line bg-surface flex items-center justify-center">
-        <span className="font-mono text-sm text-gray-text">Loading simulation…</span>
-      </figure>
-    );
-  }
-
+  // Until the manifests arrive the full player is drawn with frame 0 as a poster,
+  // so nothing changes size when the data lands.
   return (
     <figure ref={rootRef} className="my-6 sm:my-8 -mx-4 sm:mx-0">
       <div className="sm:rounded-2xl border-y sm:border border-line bg-surface shadow-sm p-4 sm:p-5 flex flex-col gap-4">
         {/* Rotation speed */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-line bg-primary-background p-1" role="group" aria-label="Rotation speed">
-            {RUNS.filter((w) => manifests[w]).map((w) => (
+          <div
+            className="flex items-center gap-1 rounded-full border border-line bg-primary-background p-1"
+            role="group"
+            aria-label="Rotation speed"
+          >
+            {RUNS.map((w) => (
               <button
                 key={w}
                 type="button"
                 aria-pressed={w === omega}
                 onClick={() => switchOmega(w)}
-                className={`rounded-full px-3 py-1 text-sm font-mono font-semibold transition-colors
+                className={`rounded-full px-3.5 py-2.5 sm:px-3 sm:py-1 text-sm font-mono font-semibold transition-colors
                   ${w === omega ? "bg-main-text text-primary-background" : "text-main-text hover:bg-accent-soft"}`}
               >
                 Ω = {w}
@@ -200,17 +202,17 @@ function BecTimeline() {
           {["density", "phase"].map((kind) => (
             <div key={kind} className="flex flex-col gap-1.5">
               <div className="aspect-square overflow-hidden rounded-xl bg-[#020617]">
-                {frames > 0 && (
-                  <img
-                    src={frameUrl(omega, kind, frame)}
-                    alt={`${kind === "density" ? "Density" : "Phase"} of the condensate at t = ${Math.round(m.times[frame])}`}
-                    className="w-full h-full object-cover"
-                    draggable="false"
-                  />
-                )}
+                <img
+                  src={frameUrl(omega, kind, frame)}
+                  alt={`${kind === "density" ? "Density" : "Phase"} of the condensate at t = ${m ? Math.round(m.times[frame]) : 0}`}
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
               </div>
               <p className="text-xs text-gray-text text-center">
-                {kind === "density" ? "Density |ψ|²: vortex cores are dark holes" : "Phase of ψ: each vortex is where all colours meet"}
+                {kind === "density"
+                  ? "Density |ψ|²: vortex cores are dark holes"
+                  : "Phase of ψ: each vortex is where all colours meet"}
               </p>
             </div>
           ))}
@@ -222,7 +224,7 @@ function BecTimeline() {
             type="button"
             onClick={togglePlay}
             aria-label={playing ? "Pause" : "Play"}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-main-text text-primary-background hover:bg-accent hover:text-slate-900 transition-colors"
+            className="inline-flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-full bg-main-text text-primary-background hover:bg-accent hover:text-slate-900 transition-colors"
           >
             {playing ? <LuPause aria-hidden="true" /> : <LuPlay aria-hidden="true" />}
           </button>
@@ -236,7 +238,7 @@ function BecTimeline() {
               setFrame(Number(e.target.value));
             }}
             aria-label="Simulation time"
-            className="grow accent-[var(--color-accent)] cursor-pointer"
+            className="grow h-11 sm:h-auto accent-[var(--color-accent)] cursor-pointer"
           />
           <button
             type="button"
@@ -245,7 +247,7 @@ function BecTimeline() {
               setFrame(0);
             }}
             aria-label="Back to the start"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-main-text hover:bg-accent-soft transition-colors"
+            className="inline-flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-full text-main-text hover:bg-accent-soft transition-colors"
           >
             <LuRotateCcw aria-hidden="true" />
           </button>
@@ -260,7 +262,7 @@ function BecTimeline() {
                 type="button"
                 aria-pressed={s === speed}
                 onClick={() => setSpeed(s)}
-                className={`rounded-full px-2.5 py-0.5 text-xs font-mono font-semibold transition-colors
+                className={`rounded-full min-w-11 min-h-11 px-2.5 sm:min-w-0 sm:min-h-0 sm:py-0.5 text-xs font-mono font-semibold transition-colors
                   ${s === speed ? "bg-accent-soft text-accent-text" : "text-gray-text hover:text-main-text"}`}
               >
                 {s}×
@@ -276,7 +278,7 @@ function BecTimeline() {
           <p className="text-xs text-gray-text">Highlighted: Ω = {omega}. Faster rotation ends with more vortices.</p>
         </div>
       </div>
-      {caption && <figcaption className="px-4 sm:px-0 pt-2 text-sm text-gray-text">{caption}</figcaption>}
+      <figcaption className="px-4 sm:px-0 pt-2 text-sm text-gray-text min-h-[4.25rem] sm:min-h-12">{caption}</figcaption>
     </figure>
   );
 }

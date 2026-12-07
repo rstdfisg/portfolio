@@ -1,37 +1,16 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Content from "./components/Content.jsx";
+import VortexBackdrop from "./components/VortexBackdrop.jsx";
 const Project1 = lazy(() => import("./pages/Project1.jsx"));
 const Project2 = lazy(() => import("./pages/Project2.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
-import { FaArrowUp } from "react-icons/fa6";
 import judyPhoto from "./assets/judy.webp";
-
-// Show the back-to-top button once the page is scrolled past the first screen.
-function useShowBackToTop() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const update = () => setShow(window.scrollY >= 600);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return show;
-}
 
 function App() {
   const location = useLocation();
-  const showTop = useShowBackToTop();
-
-  const goTop = () => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    });
-  };
 
   // On page change: jump (no smooth scroll) to the #hash target if there is one,
   // e.g. "/#Projects" from a project page, otherwise to the top.
@@ -49,7 +28,8 @@ function App() {
 
   return (
     <>
-      <div className="bg-primary-background lattice-bg flex flex-col items-center min-h-screen transition-colors mx-auto relative overflow-clip">
+      <div className="bg-primary-background flex flex-col items-center min-h-screen transition-colors mx-auto relative isolate overflow-clip">
+        <VortexBackdrop />
         <Suspense fallback={
           <div className="flex items-center justify-center min-h-screen" role="status">
             <div className="flex items-center gap-3 text-gray-text font-mono text-sm">
@@ -81,23 +61,6 @@ function App() {
           <div className="flex flex-col items-center gap-1 text-xs text-gray-text text-center">
             <p>© {new Date().getFullYear()} Yu MengZhe. All rights reserved.</p>
             <p>Design by Rstdfisg 🐟🐟</p>
-          </div>
-
-          {/* back top top button */}
-          <div
-            id="back-to-top-button"
-            className={`fixed right-5 z-50 transition-[bottom,opacity] duration-300 ease-out
-              ${showTop ? "bottom-5 opacity-100" : "-bottom-20 opacity-0 pointer-events-none"}`}
-          >
-            <button
-              className="rounded-full p-3 bg-surface/80 border border-line backdrop-blur-sm shadow-md cursor-pointer
-                text-primary-text hover:text-accent-text hover:border-accent active:scale-95 transition-all duration-200"
-              onClick={goTop}
-              aria-label="Back to top"
-              tabIndex={showTop ? 0 : -1}
-            >
-              <FaArrowUp size={25} />
-            </button>
           </div>
         </footer>
       </div>
