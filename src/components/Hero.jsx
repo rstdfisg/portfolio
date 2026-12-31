@@ -11,7 +11,7 @@ import headLogo from "../assets/rstdfisg.webp";
 // ---------------------------------------------------------------------------
 const HERO = {
   eyebrow: "Physics × Machine Learning",
-  name: "Yu MengZhe",
+  name: "Meng-Zhe Yu",
   role: "AI/ML engineer",
   headline: "Building models that understand the physics behind the data.",
   intro:
@@ -97,7 +97,7 @@ function Hero() {
           <div className="p-1.5 aspect-square rounded-full bg-surface border border-line shadow-sm w-36 sm:w-44 md:w-64">
             <img
               src={headLogo}
-              alt="Yu MengZhe avatar illustration"
+              alt="Meng-Zhe Yu avatar illustration"
               className="w-full h-full rounded-full object-cover pointer-events-none"
             />
           </div>

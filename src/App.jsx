@@ -59,7 +59,7 @@ function App() {
             </div>
           </div>
           <div className="flex flex-col items-center gap-1 text-xs text-gray-text text-center">
-            <p>© {new Date().getFullYear()} Yu MengZhe. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Meng-Zhe Yu. All rights reserved.</p>
             <p>Design by Rstdfisg 🐟🐟</p>
           </div>
         </footer>

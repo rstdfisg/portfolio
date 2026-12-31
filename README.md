@@ -1,6 +1,6 @@
-# Yu MengZhe · Portfolio
+# Meng-Zhe Yu · Portfolio
 
-Personal portfolio of Yu MengZhe, an AI/ML engineer with a physics background.
+Personal portfolio of Meng-Zhe Yu, an AI/ML engineer with a physics background.
 
 **Live site:** https://rstdfisg.vercel.app
 
@@ -51,4 +51,4 @@ and pass it from the page: `<MarkdownReader content={md} slots={{ demo: <MyDemo 
 
 ## License
 
-Copyright (c) Yu MengZhe. All rights reserved. This repository is public for viewing only; see [LICENSE](LICENSE). Please do not reuse the code, text, or images without permission.
+Copyright (c) Meng-Zhe Yu. All rights reserved. This repository is public for viewing only; see [LICENSE](LICENSE). Please do not reuse the code, text, or images without permission.

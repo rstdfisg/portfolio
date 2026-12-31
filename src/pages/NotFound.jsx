@@ -5,14 +5,14 @@ import { LuArrowLeft } from "react-icons/lu";
 import Header from "../components/Myheader";
 import { projects } from "../data/projects";
 
-const SITE_TITLE = "Yu MengZhe · AI/ML Engineer";
+const SITE_TITLE = "Meng-Zhe Yu · AI/ML Engineer";
 
 // Shown for any URL that doesn't match a route.
 function NotFound() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = `Page not found · Yu MengZhe`;
+    document.title = `Page not found · Meng-Zhe Yu`;
     return () => {
       document.title = SITE_TITLE;
     };

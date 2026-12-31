@@ -7,7 +7,7 @@ import Header from "./Myheader";
 import MarkdownReader from "./MarkdownReader";
 import { projects } from "../data/projects";
 
-const SITE_TITLE = "Yu MengZhe · AI/ML Engineer";
+const SITE_TITLE = "Meng-Zhe Yu · AI/ML Engineer";
 
 // The page renders the title from project data, so drop the Markdown's own "# Title" line.
 function stripLeadingH1(markdown) {
@@ -54,7 +54,7 @@ function ProjectPage({ link, markdown, slots }) {
 
   useEffect(() => {
     if (!project) return;
-    document.title = `${project.title} · Yu MengZhe`;
+    document.title = `${project.title} · Meng-Zhe Yu`;
     return () => {
       document.title = SITE_TITLE;
     };
