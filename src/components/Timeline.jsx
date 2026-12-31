@@ -17,10 +17,11 @@ const works = [
   },
   {
     time: "2022 - 2025",
-    title: "AI Software Engineer → Senior AI Software Engineer",
+    title: "Senior AI Software Engineer",
     company: "Taiwan Semiconductor Manufacturing Company (TSMC) | Hsinchu, Taiwan",
     icon: WaferIcon,
-    description: "Brought physics and machine learning together to help engineers develop new semiconductor processes.",
+    description:
+      "Brought physics and machine learning together to help engineers develop new semiconductor processes. Joined as an AI Software Engineer and was promoted in 2024.",
   },
 ];
 
