@@ -1,4 +1,4 @@
-import { LuBriefcase, LuGraduationCap } from "react-icons/lu";
+import { LuBriefcase, LuGraduationCap, LuServer } from "react-icons/lu";
 import TimelineCard from "./TimelineCard";
 import IconBadge from "./IconBadge";
 import { WaferIcon, WaveIcon, AtomIcon } from "./FieldIcons";
@@ -8,19 +8,19 @@ import { WaferIcon, WaveIcon, AtomIcon } from "./FieldIcons";
 // shows only its dates and a "details coming soon" note.
 const works = [
   {
-    time: "Apr 2026 - Present",
+    time: "2026 - Present",
     current: true,
-    placeholder: true,
+    title: "Senior Software Engineer",
+    company: "Dell Technologies | Taipei, Taiwan",
+    icon: LuServer,
+    description: "Making private cloud infrastructure easier to build, test, and automate.",
   },
   {
     time: "2022 - 2025",
-    title: "Senior AI/ML engineer",
+    title: "AI Software Engineer → Senior AI Software Engineer",
     company: "Taiwan Semiconductor Manufacturing Company (TSMC) | Hsinchu, Taiwan",
     icon: WaferIcon,
-    description: [
-      "Designed and implemented an end-to-end LLM pipeline covering data ingestion, retrieval integration, and custom prompt optimization, resulting in a 1.25× improvement in document and report summarization speed.",
-      "Pioneered physics-based AI modeling combined with hybrid optimization to address inverse design challenges in 1.4 nm semiconductor process development.",
-    ],
+    description: "Brought physics and machine learning together to help engineers develop new semiconductor processes.",
   },
 ];
 
@@ -70,7 +70,9 @@ function Timeline() {
               key={item.time}
               className="relative grid grid-cols-[1rem_1fr] md:grid-cols-[10.5rem_1rem_1fr] gap-x-4 md:gap-x-6 pb-8 last:pb-0"
             >
-              <p className="hidden md:block text-right font-mono font-bold text-primary-text pt-4 whitespace-nowrap">{item.time}</p>
+              <p className="hidden md:block text-right font-mono font-bold text-primary-text pt-4 whitespace-nowrap">
+                {item.time}
+              </p>
               <span
                 aria-hidden="true"
                 className={`relative z-10 mt-5 size-4 rounded-full border-[3px] border-accent
@@ -89,11 +91,7 @@ function Timeline() {
                 </div>
               ) : (
                 <TimelineCard time={item.time} title={item.title} company={item.company} icon={item.icon}>
-                  <ul className="list-disc list-outside pl-4 pt-2 space-y-1.5 text-main-text text-sm sm:text-[15px] leading-relaxed">
-                    {item.description.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
+                  <p className="pt-2 text-main-text text-sm sm:text-[15px] leading-relaxed">{item.description}</p>
                 </TimelineCard>
               )}
             </li>

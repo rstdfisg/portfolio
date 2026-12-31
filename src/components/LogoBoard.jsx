@@ -1,4 +1,5 @@
 import { LuCode, LuChartScatter, LuAtom } from "react-icons/lu";
+import { SiGo, SiKubernetes, SiLangchain, SiNatsdotio, SiRabbitmq, SiTypescript } from "react-icons/si";
 
 import azure from "../assets/logo/1Azure.svg";
 import cpp from "../assets/logo/2cpp.svg";
@@ -25,7 +26,7 @@ import onnx from "../assets/logo/23ONNX-logo.svg";
 
 // Skills grouped by role: software, data science, physics.
 // Each tool appears once, in the role where it is used most.
-// Items with a `logo` show it; items without one (methods, not tools) show a dot.
+// Items with a `logo` (image) or `icon` (react-icons) show it; items without one (methods, not tools) show a dot.
 const GROUPS = [
   {
     icon: LuCode,
@@ -34,16 +35,21 @@ const GROUPS = [
     items: [
       { name: "Python", logo: python },
       { name: "C++", logo: cpp },
+      { name: "Go", icon: SiGo },
       { name: "JavaScript", logo: js },
+      { name: "TypeScript", icon: SiTypescript },
       { name: "Java", logo: java },
       { name: "React", logo: reactLogo },
       { name: "Node.js", logo: nodejs },
       { name: "FastAPI", logo: fastapi },
+      { name: "RabbitMQ", icon: SiRabbitmq },
+      { name: "NATS", icon: SiNatsdotio },
       { name: "Qt", logo: qt },
       { name: "HTML", logo: html },
       { name: "CSS", logo: css },
       { name: "TailwindCSS", logo: twcss },
       { name: "Docker", logo: docker },
+      { name: "Kubernetes", icon: SiKubernetes },
       { name: "Azure", logo: azure },
       { name: "Linux", logo: linux },
       { name: "Git", logo: git },
@@ -61,6 +67,7 @@ const GROUPS = [
       { name: "TensorFlow", logo: tfflow },
       { name: "Keras", logo: keras },
       { name: "ONNX", logo: onnx },
+      { name: "LangChain", icon: SiLangchain },
     ],
   },
   {
@@ -79,6 +86,7 @@ const GROUPS = [
 ];
 
 function SkillChip({ item }) {
+  const IconTag = item.icon;
   return (
     <li
       className="inline-flex items-center gap-2 rounded-full border border-line bg-primary-background
@@ -90,6 +98,8 @@ function SkillChip({ item }) {
           alt=""
           className="size-5 object-contain grayscale opacity-75 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
         />
+      ) : IconTag ? (
+        <IconTag aria-hidden="true" className="size-5 p-0.5 text-gray-text" />
       ) : (
         <span aria-hidden="true" className="size-5 inline-flex items-center justify-center">
           <span className="size-1.5 rounded-full bg-accent" />
